@@ -1,0 +1,56 @@
+openapi: 3.0.3
+info:
+  title: LoomiDBX API
+  description: 第一阶段仅暴露健康检查端点；base path 为 /api/v1。
+  version: 0.1.0
+
+servers:
+  - url: /api/v1
+    description: API base path
+
+paths:
+  /health:
+    get:
+      summary: 健康/就绪检查
+      description: 返回 2xx 表示服务就绪，可用于自动化验收或脚本轮询。
+      operationId: getHealth
+      tags:
+        - System
+      responses:
+        '200':
+          description: 服务就绪
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+        default:
+          description: 服务不可用或内部错误
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    HealthResponse:
+      type: object
+      required:
+        - status
+      properties:
+        status:
+          type: string
+          example: ok
+    ErrorResponse:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+          description: 机器可读错误码（如 STARTUP_* / STORAGE_* / API_*）
+          example: API_INTERNAL_ERROR
+        message:
+          type: string
+          description: 英文简短描述
+          example: Internal server error

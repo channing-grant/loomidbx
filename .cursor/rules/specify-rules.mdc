@@ -1,0 +1,30 @@
+# loomidbx 开发指南
+
+基于所有功能计划自动生成. 最后更新时间: 2026-02-20
+
+## 活跃技术
+- (001-stage1-skeleton)
+
+## 项目结构
+```
+src/
+tests/
+```
+
+## 命令
+# Add commands for 
+
+## 代码风格
+: Follow standard conventions
+
+## 最近变更
+- 001-stage1-skeleton: Added
+
+<!-- 手动添加内容开始 -->
+<!-- 手动添加内容结束 -->
+
+## Active Technologies
+- Go 1.22+, Node 20+ (001-stage1-skeleton)
+
+## Recent Changes
+- 001-stage1-skeleton: Added Go 1.22+, Node 20+
