@@ -4,6 +4,8 @@ server:
 
 log:
   level: INFO
+  # format: json（默认）或 plain（控制台可读）
+  format: plain
 
 storage:
   sqlite_path: data/loomidbx.db

@@ -25,23 +25,37 @@ import (
 func main() {
 	ctx := context.Background()
 
-	// 初始化基础日志器（用于启动阶段的日志输出）
-	baseLogger := logger.New("INFO")
-	// 初始化内存审计记录器，审计模块也使用日志器记录内部信息
+	// 先加载配置（不记审计），以便用同一 log.format 创建所有日志器，避免启动阶段 JSON/plain 混用
+	cfg, loadErr := config.Load("configs/dev.yaml")
+	logFormat := cfg.Log.Format
+	if logFormat == "" {
+		logFormat = os.Getenv("LOOMIDBX_LOG_FORMAT")
+	}
+	baseLogger := logger.New(cfg.Log.Level, logFormat)
 	auditRecorder := audit.NewMemoryRecorder(logger.WithModule(baseLogger, "audit"))
 
-	// 从配置文件加载应用配置，同时将加载过程的结果通过审计记录器记录
-	cfg, err := config.LoadWithAudit(ctx, "configs/dev.yaml", auditRecorder)
-	if err != nil {
-		// 如果加载配置失败，记录错误码并退出进程
+	if loadErr != nil {
+		auditRecorder.Record(ctx, audit.Event{
+			Type:      audit.ConfigLoad,
+			Module:    "config",
+			Result:    "failed",
+			ErrorCode: errcode.StartupConfigLoadFail,
+			Message:   loadErr.Error(),
+		})
 		baseLogger.Error("failed to load config",
 			logger.SafeKV("error_code", errcode.StartupConfigLoadFail),
-			logger.SafeKV("error", err.Error()))
+			logger.SafeKV("error", loadErr.Error()))
 		os.Exit(1)
 	}
+	auditRecorder.Record(ctx, audit.Event{
+		Type:    audit.ConfigLoad,
+		Module:  "config",
+		Result:  "success",
+		Message: "config loaded",
+	})
 
-	// 根据配置创建应用级日志器
-	appLogger := logger.New(cfg.Log.Level)
+	// 应用级日志器与 base 使用同一级别与格式
+	appLogger := logger.New(cfg.Log.Level, cfg.Log.Format)
 	// 为服务器模块创建子日志器，便于日志按模块分组
 	serverLogger := logger.WithModule(appLogger, "server")
 

@@ -18,16 +18,33 @@ const (
 	redacted                = "[REDACTED]"
 )
 
-// New 使用指定级别创建 JSON slog 日志器。
+// New 使用指定级别与格式创建 slog 日志器。
 //
 // 输入：
 //   - level: 为文本级别（DEBUG/INFO/WARN/ERROR）。
+//   - format: 为 "json"（默认）或 "plain"/"text"（控制台可读）；空字符串视为 "json"。
 //
 // 输出：
 //   - *slog.Logger: 已配置的结构化日志器。
-func New(level string) *slog.Logger {
+func New(level string, format string) *slog.Logger {
 	opts := &slog.HandlerOptions{Level: parseLevel(level)}
-	return slog.New(slog.NewJSONHandler(os.Stdout, opts))
+	var handler slog.Handler
+	if isPlainFormat(format) {
+		handler = slog.NewTextHandler(os.Stdout, opts)
+	} else {
+		handler = slog.NewJSONHandler(os.Stdout, opts)
+	}
+	return slog.New(handler)
+}
+
+// isPlainFormat 判断是否为人类可读格式（plain 或 text）。
+func isPlainFormat(format string) bool {
+	switch strings.ToLower(strings.TrimSpace(format)) {
+	case "plain", "text":
+		return true
+	default:
+		return false
+	}
 }
 
 // WithModule 返回附带 module 字段的日志器。

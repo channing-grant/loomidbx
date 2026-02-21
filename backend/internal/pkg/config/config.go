@@ -38,6 +38,9 @@ type ServerConfig struct {
 type LogConfig struct {
 	// Level 为最低日志级别（DEBUG/INFO/WARN/ERROR）。
 	Level string `yaml:"level"`
+
+	// Format 为输出格式：json（默认）或 plain（控制台可读）。
+	Format string `yaml:"format"`
 }
 
 // StorageConfig 存放存储连接配置。
@@ -63,7 +66,8 @@ func Default() Config {
 			Port: 8080,
 		},
 		Log: LogConfig{
-			Level: "INFO",
+			Level:  "INFO",
+			Format: "json",
 		},
 		Storage: StorageConfig{
 			SQLitePath: "data/loomidbx.db",
@@ -141,6 +145,9 @@ func applyEnvOverrides(cfg *Config) {
 
 	if logLevel := os.Getenv("LOOMIDBX_LOG_LEVEL"); logLevel != "" {
 		cfg.Log.Level = logLevel
+	}
+	if logFormat := os.Getenv("LOOMIDBX_LOG_FORMAT"); logFormat != "" {
+		cfg.Log.Format = logFormat
 	}
 
 	if dbPath := os.Getenv("LOOMIDBX_SQLITE_PATH"); dbPath != "" {

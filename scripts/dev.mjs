@@ -6,11 +6,12 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const rootDir = path.resolve(__dirname, "..");
 
-function runCommand(name, command, args, cwd) {
+function runCommand(name, command, args, cwd, useShell = false) {
   const child = spawn(command, args, {
     cwd,
     stdio: "inherit",
-    shell: process.platform === "win32"
+    // 仅在前端等需要 .cmd 解析时使用 shell；后端直接子进程以便 Ctrl+C 能正确终止
+    shell: useShell
   });
 
   child.on("exit", (code) => {
@@ -30,9 +31,10 @@ function runCommand(name, command, args, cwd) {
   return child;
 }
 
+const isWin = process.platform === "win32";
 const children = [
-  runCommand("frontend", "npm", ["run", "dev"], path.join(rootDir, "frontend")),
-  runCommand("backend", "go", ["run", "./cmd/server"], path.join(rootDir, "backend"))
+  runCommand("frontend", "npm", ["run", "dev"], path.join(rootDir, "frontend"), isWin),
+  runCommand("backend", "go", ["run", "./cmd/server"], path.join(rootDir, "backend"), false)
 ];
 
 let stopping = false;

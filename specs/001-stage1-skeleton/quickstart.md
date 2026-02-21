@@ -29,7 +29,7 @@ npm run dev
 1. **前端**：Vite 开发服务器（通常为 `http://localhost:5173` 或配置的端口）
 2. **后端**：Go API 服务（通常为 `http://localhost:8080` 或配置的端口）
 
-前端会通过配置的 baseURL 访问后端 API（`/api/v1`）。
+前端通过 Vite 代理将 `/api` 转发到后端（默认 `http://localhost:8080`），开发环境无需配置 CORS。
 
 ---
 
@@ -42,9 +42,10 @@ npm run dev
    - 前端编译无报错
 
 2. **验证后端**  
-   - 在浏览器或使用 curl 请求：`GET http://localhost:<backend_port>/api/v1/health`
-   - **预期**：HTTP 200，响应体包含 `{"status":"ok"}` 或等效
+   - 在浏览器或使用 curl 请求：`GET http://localhost:8080/api/v1/health`
+   - **预期**：HTTP 200，响应体包含 `{"data":{"status":"ok"}}` 或等效
    - 若 3 秒内未返回 2xx，则视为未就绪
+   - 可选：在另一终端执行 `npm run verify:startup`（需保持 `npm run dev` 运行），脚本将轮询前后端直至就绪
 
 3. **验证前端**  
    - 在浏览器打开前端入口地址（如 `http://localhost:5173`）
@@ -60,7 +61,7 @@ npm run dev
 
 - **端口被占用**：修改配置中的前端/后端端口，或关闭占用端口的进程；错误提示应为英文简短并含统一错误码（如 `STARTUP_PORT_IN_USE`）。
 - **依赖缺失**：执行 `npm install`（前端）与 `go mod download`（后端）；文档应注明所需 Node/Go 版本。
-- **前端无法访问后端**：检查前端环境变量中的 API baseURL 与后端 CORS 配置是否允许前端 origin。
+- **前端无法访问后端**：开发环境下前端通过 Vite 代理访问 `/api`，请确认后端已启动在 8080 端口；若修改后端端口，需同步修改 `frontend/vite.config.ts` 中的 proxy.target。
 
 ---
 

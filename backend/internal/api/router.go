@@ -6,6 +6,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 
+	"loomidbx/backend/internal/api/handlers"
 	"loomidbx/backend/internal/api/middleware"
 	"loomidbx/backend/internal/api/response"
 	"loomidbx/backend/internal/pkg/errcode"
@@ -25,9 +26,7 @@ func NewRouter(log *slog.Logger) *gin.Engine {
 	router.Use(middleware.RequestID())
 
 	apiV1 := router.Group("/api/v1")
-	apiV1.GET("/health", func(c *gin.Context) {
-		response.Success(c, http.StatusOK, gin.H{"status": "ok"})
-	})
+	apiV1.GET("/health", handlers.Health)
 
 	router.NoRoute(func(c *gin.Context) {
 		response.ErrorByCode(c, http.StatusNotFound, errcode.APINotImplement)

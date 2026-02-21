@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "node scripts/dev.mjs",
+    "verify:startup": "node scripts/verify-standalone-startup.mjs",
     "lint": "npm run lint --prefix frontend",
     "test": "npm run test --prefix frontend",
     "build": "npm run build --prefix frontend"

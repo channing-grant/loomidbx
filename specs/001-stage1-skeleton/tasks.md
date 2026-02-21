@@ -61,18 +61,18 @@
 
 ### 用户故事 1 的测试（先写且先失败）
 
-- [ ] T014 [P] [US1] 编写后端健康端点集成测试 `backend/tests/integration/health_endpoint_test.go`
-- [ ] T015 [P] [US1] 编写前端健康检查交互测试 `frontend/tests/integration/health-check.spec.ts`
-- [ ] T016 [P] [US1] 编写前后端独立启动验收脚本 `scripts/verify-standalone-startup.mjs`
+- [X] T014 [P] [US1] 编写后端健康端点集成测试 `backend/tests/integration/health_endpoint_test.go`
+- [X] T015 [P] [US1] 编写前端健康检查交互测试 `frontend/tests/integration/health-check.spec.ts`
+- [X] T016 [P] [US1] 编写前后端独立启动验收脚本 `scripts/verify-standalone-startup.mjs`
 
 ### 用户故事 1 的实施
 
-- [ ] T017 [US1] 实现健康检查 Handler（200 + status）`backend/internal/api/handlers/health_handler.go`
-- [ ] T018 [US1] 注册 `GET /api/v1/health` 路由 `backend/internal/api/router.go`
-- [ ] T019 [US1] 实现前端健康检查 API 封装 `frontend/src/services/health.ts`
-- [ ] T020 [US1] 在首页接入健康检查状态展示 `frontend/src/App.vue`
-- [ ] T021 [US1] 配置前端到后端的开发联通（baseURL/proxy）`frontend/vite.config.ts`、`frontend/.env.development`
-- [ ] T022 [US1] 完成一键启动命令与说明对齐 `package.json`、`scripts/dev.mjs`、`specs/001-stage1-skeleton/quickstart.md`
+- [X] T017 [US1] 实现健康检查 Handler（200 + status）`backend/internal/api/handlers/health_handler.go`
+- [X] T018 [US1] 注册 `GET /api/v1/health` 路由 `backend/internal/api/router.go`
+- [X] T019 [US1] 实现前端健康检查 API 封装 `frontend/src/services/health.ts`
+- [X] T020 [US1] 在首页接入健康检查状态展示 `frontend/src/App.vue`
+- [X] T021 [US1] 配置前端到后端的开发联通（baseURL/proxy）`frontend/vite.config.ts`、`frontend/.env.development`
+- [X] T022 [US1] 完成一键启动命令与说明对齐 `package.json`、`scripts/dev.mjs`、`specs/001-stage1-skeleton/quickstart.md`
 
 **检查点**: US1 可独立演示（MVP）。
 

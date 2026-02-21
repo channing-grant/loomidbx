@@ -16,7 +16,7 @@ import (
 // 对应 T052：校验最小生命周期审计事件均被记录且失败场景带正确错误码。
 func TestMinimumAuditEvents_CoversStage1LifecycleAndFailureCode(t *testing.T) {
 	ctx := context.Background()
-	recorder := pkgaudit.NewMemoryRecorder(logger.New("INFO"))
+	recorder := pkgaudit.NewMemoryRecorder(logger.New("INFO", "json"))
 
 	// service start
 	recorder.Record(ctx, pkgaudit.Event{
@@ -33,7 +33,7 @@ func TestMinimumAuditEvents_CoversStage1LifecycleAndFailureCode(t *testing.T) {
 	}
 
 	// migration start/success + failure
-	migrator := dbstore.NewMigrator(logger.New("INFO"), recorder)
+	migrator := dbstore.NewMigrator(logger.New("INFO", "json"), recorder)
 	if err := migrator.Run(ctx); err != nil {
 		t.Fatalf("expected migrator run to succeed in stage-2 skeleton: %v", err)
 	}
