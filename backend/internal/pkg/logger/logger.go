@@ -1,3 +1,10 @@
+// Package logger 提供结构化日志与脱敏辅助。
+//
+// 运行日志必须包含以下字段（章程 III）：
+//   - module: 由 WithModule 附加；
+//   - level/time: 由 slog 默认输出；
+//   - request_id/task_id: 由 FromContext 从 context 附加，task_id 缺省为 "-"；
+//   - error_code: 错误场景下由调用方通过 SafeKV("error_code", code) 附加。
 package logger
 
 import (
@@ -6,8 +13,6 @@ import (
 	"os"
 	"strings"
 )
-
-// logger 提供结构化日志与脱敏辅助。
 
 // contextKey 为 context 中的键类型。
 type contextKey string

@@ -27,14 +27,18 @@ func main() {
 
 	// 先加载配置（不记审计），以便用同一 log.format 创建所有日志器，避免启动阶段 JSON/plain 混用
 	cfg, loadErr := config.Load("configs/dev.yaml")
-	logFormat := cfg.Log.Format
-	if logFormat == "" {
-		logFormat = os.Getenv("LOOMIDBX_LOG_FORMAT")
-	}
-	baseLogger := logger.New(cfg.Log.Level, logFormat)
-	auditRecorder := audit.NewMemoryRecorder(logger.WithModule(baseLogger, "audit"))
-
 	if loadErr != nil {
+		// 配置加载失败时仅用环境变量或默认值创建日志器，记录审计后退出
+		logFormat := os.Getenv("LOOMIDBX_LOG_FORMAT")
+		if logFormat == "" {
+			logFormat = "plain"
+		}
+		logLevel := os.Getenv("LOOMIDBX_LOG_LEVEL")
+		if logLevel == "" {
+			logLevel = "INFO"
+		}
+		baseLogger := logger.New(logLevel, logFormat)
+		auditRecorder := audit.NewMemoryRecorder(logger.WithModule(baseLogger, "audit"))
 		auditRecorder.Record(ctx, audit.Event{
 			Type:      audit.ConfigLoad,
 			Module:    "config",
@@ -47,6 +51,13 @@ func main() {
 			logger.SafeKV("error", loadErr.Error()))
 		os.Exit(1)
 	}
+
+	logFormat := cfg.Log.Format
+	if logFormat == "" {
+		logFormat = os.Getenv("LOOMIDBX_LOG_FORMAT")
+	}
+	baseLogger := logger.New(cfg.Log.Level, logFormat)
+	auditRecorder := audit.NewMemoryRecorder(logger.WithModule(baseLogger, "audit"))
 	auditRecorder.Record(ctx, audit.Event{
 		Type:    audit.ConfigLoad,
 		Module:  "config",
@@ -67,9 +78,9 @@ func main() {
 		Message: "service starting",
 	})
 
-	// 创建并运行数据库迁移器（如果需要执行迁移）
+	// 创建并运行数据库迁移器：首次运行自动初始化配置库并应用迁移，重复执行幂等
 	migrator := dbstore.NewMigrator(logger.WithModule(appLogger, "dbstore"), auditRecorder)
-	if err := migrator.Run(ctx); err != nil {
+	if err := migrator.RunWithPath(ctx, cfg.Storage.SQLitePath, "migrations"); err != nil {
 		// 迁移失败时记录失败事件并退出
 		_ = migrator.RecordFailure(ctx, err)
 		serverLogger.Error("migration failed",

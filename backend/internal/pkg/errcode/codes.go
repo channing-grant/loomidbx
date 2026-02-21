@@ -1,8 +1,10 @@
+// Package errcode 定义机器可读错误码及英文映射（messages.go）。
+// 分段：STARTUP（启动）、STORAGE（存储/迁移）、API（请求）。
 package errcode
 
 const (
 	///////////////////////
-	// 启动与基础设施类错误。
+	// 启动与基础设施类错误（STARTUP）。
 	///////////////////////
 
 	// StartupPortInUse 表示配置的服务器端口已被占用。

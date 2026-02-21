@@ -15,7 +15,7 @@ func TestSafeKV_RedactsSensitiveFields(t *testing.T) {
 	}
 }
 
-// TestSafeKV_RedactsSQLContent 
+// TestSafeKV_RedactsSQLContent
 // 对应 T049：校验与 SQL 相关的 key 被脱敏，避免泄露查询结果。
 func TestSafeKV_RedactsSQLContent(t *testing.T) {
 	attr := pkglogger.SafeKV("sql_result", "SELECT * FROM users")

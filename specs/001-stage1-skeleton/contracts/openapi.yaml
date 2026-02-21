@@ -12,17 +12,19 @@ paths:
   /health:
     get:
       summary: 健康/就绪检查
-      description: 返回 2xx 表示服务就绪，可用于自动化验收或脚本轮询。
+      description: |
+        本阶段固定为 GET /api/v1/health（base path /api/v1 + 此处 path /health）。
+        返回 2xx 表示服务就绪，可用于自动化验收或脚本轮询。
       operationId: getHealth
       tags:
         - System
       responses:
         '200':
-          description: 服务就绪
+          description: 服务就绪；响应体为统一成功格式，健康数据在 data 中（即 data.status）。
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/HealthResponse'
+                $ref: '#/components/schemas/HealthSuccessPayload'
         '400':
           description: 请求参数错误（API_BAD_REQUEST）
           content:
@@ -77,6 +79,12 @@ components:
         status:
           type: string
           example: ok
+    HealthSuccessPayload:
+      description: 统一成功响应包装；本阶段健康端点为 GET /api/v1/health，返回 data 内为 HealthResponse。
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/HealthResponse'
     ErrorResponse:
       type: object
       required:

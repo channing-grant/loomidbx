@@ -31,6 +31,24 @@ npm run dev
 
 前端通过 Vite 代理将 `/api` 转发到后端（默认 `http://localhost:8080`），开发环境无需配置 CORS。
 
+### 独立启动（可选）
+
+仅启动后端（仓库根目录）：
+
+```bash
+cd backend
+go run ./cmd/server
+```
+
+默认使用 `configs/dev.yaml`，监听 `http://localhost:8080`。健康端点：`GET http://localhost:8080/api/v1/health`。
+
+仅启动前端（需后端已运行或 mock）：
+
+```bash
+cd frontend
+npm run dev
+```
+
 ---
 
 ## 验收步骤
@@ -54,6 +72,12 @@ npm run dev
 4. **验证配置存储（可选）**  
    - 首次启动后，配置存储（默认 SQLite）应被自动创建并可访问
    - 可通过后端日志或再次重启确认无“初始化失败”类错误
+
+5. **阶段验收脚本（可选）**  
+   - `npm run verify:startup`：轮询前后端直至就绪（需先 `npm run dev`）
+   - `npm run verify:perf`：性能 SLA（就绪时间 ≤5 分钟、健康接口 ≤3 秒）
+   - `npm run verify:zero-egress`：默认零出网配置检查（SC-006）
+   - `npm run verify:audit`：最小审计事件单元测试（SC-007）
 
 ---
 

@@ -6,7 +6,11 @@
   "scripts": {
     "dev": "node scripts/dev.mjs",
     "verify:startup": "node scripts/verify-standalone-startup.mjs",
+    "verify:perf": "node scripts/perf/verify-stage1-sla.mjs",
+    "verify:zero-egress": "node scripts/security/verify-zero-egress.mjs",
+    "verify:audit": "node scripts/audit/verify-minimum-audit-events.mjs",
     "lint": "npm run lint --prefix frontend",
+    "lint:no-raw-console": "node scripts/lint/no-raw-console.mjs",
     "test": "npm run test --prefix frontend",
     "build": "npm run build --prefix frontend"
   }
