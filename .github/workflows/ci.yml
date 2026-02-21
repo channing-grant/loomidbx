@@ -1,0 +1,48 @@
+# 阶段 1 CI：后端/前端 lint 与测试，禁止裸控制台门禁（T050）
+name: CI
+
+on:
+  push:
+    branches: [main, 001-stage1-skeleton]
+  pull_request:
+    branches: [main, 001-stage1-skeleton]
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+      - name: Lint
+        run: make -C backend lint
+      - name: Test
+        run: make -C backend test
+
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+      - name: Install
+        run: npm ci --prefix frontend
+      - name: Lint
+        run: npm run lint --prefix frontend
+      - name: Lint no-raw-console
+        run: npm run lint:no-raw-console --prefix frontend
+      - name: Test
+        run: npm run test --prefix frontend
+
+  lint-no-raw-console:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: No raw console/print check
+        run: node scripts/lint/no-raw-console.mjs

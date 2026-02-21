@@ -1,6 +1,7 @@
 # 后端
 backend/dist/
 backend/*.db
+backend/data/*.db
 backend/*.sqlite3
 backend/tmp/
 backend/.env

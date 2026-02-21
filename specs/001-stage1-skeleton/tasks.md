@@ -85,16 +85,16 @@
 
 ### 用户故事 2 的测试（先写且先失败）
 
-- [ ] T023 [P] [US2] 编写配置库首次初始化测试 `backend/tests/unit/dbstore/init_test.go`
-- [ ] T024 [P] [US2] 编写迁移幂等与重复执行测试 `backend/tests/unit/dbstore/migrator_test.go`
+- [X] T023 [P] [US2] 编写配置库首次初始化测试 `backend/tests/unit/dbstore/init_test.go`
+- [X] T024 [P] [US2] 编写迁移幂等与重复执行测试 `backend/tests/unit/dbstore/migrator_test.go`
 
 ### 用户故事 2 的实施
 
-- [ ] T025 [US2] 实现 SQLite 打开与初始化逻辑 `backend/internal/dbstore/sqlite_store.go`
-- [ ] T026 [US2] 创建迁移元数据表脚本 `backend/migrations/000001_init_schema_migrations.up.sql`
-- [ ] T027 [US2] 实现迁移执行器（按版本执行/跳过）`backend/internal/dbstore/migrator.go`
-- [ ] T028 [US2] 在服务启动时接入自动初始化与迁移 `backend/cmd/server/main.go`
-- [ ] T029 [US2] 增加配置库存储路径等配置项 `backend/internal/pkg/config/config.go`、`backend/configs/dev.yaml`
+- [X] T025 [US2] 实现 SQLite 打开与初始化逻辑 `backend/internal/dbstore/sqlite_store.go`
+- [X] T026 [US2] 创建迁移元数据表脚本 `backend/migrations/000001_init_schema_migrations.up.sql`
+- [X] T027 [US2] 实现迁移执行器（按版本执行/跳过）`backend/internal/dbstore/migrator.go`
+- [X] T028 [US2] 在服务启动时接入自动初始化与迁移 `backend/cmd/server/main.go`
+- [X] T029 [US2] 增加配置库存储路径等配置项 `backend/internal/pkg/config/config.go`、`backend/configs/dev.yaml`
 
 **检查点**: US2 可独立验证（初始化 + 迁移）。
 
@@ -107,17 +107,17 @@
 
 ### 用户故事 3 的测试（先写且先失败）
 
-- [ ] T030 [P] [US3] 编写日志字段完整性测试（module/level/time/request_id/task_id/error_code）`backend/tests/unit/logger/logger_test.go`
-- [ ] T031 [P] [US3] 编写错误响应结构与错误码映射测试 `backend/tests/unit/api/error_response_test.go`
-- [ ] T032 [P] [US3] 编写后台任务日志 task_id 兜底测试 `backend/tests/unit/logger/task_context_test.go`
+- [x] T030 [P] [US3] 编写日志字段完整性测试（module/level/time/request_id/task_id/error_code）`backend/tests/unit/logger/logger_test.go`
+- [x] T031 [P] [US3] 编写错误响应结构与错误码映射测试 `backend/tests/unit/api/error_response_test.go`
+- [x] T032 [P] [US3] 编写后台任务日志 task_id 兜底测试 `backend/tests/unit/logger/task_context_test.go`
 
 ### 用户故事 3 的实施
 
-- [ ] T033 [US3] 完善 logger 字段输出（module/level/time/request_id/task_id/error_code）`backend/internal/pkg/logger/logger.go`
-- [ ] T034 [US3] 实现错误码分段常量与英文映射（STARTUP/STORAGE/API）`backend/internal/pkg/errcode/codes.go`、`backend/internal/pkg/errcode/messages.go`
-- [ ] T035 [US3] 实现统一错误响应转换 `backend/internal/api/response/error.go`、`backend/internal/api/middleware/error_handler.go`
-- [ ] T036 [US3] 移除并替换裸控制台打印为统一 logger `backend/cmd/server/main.go`、`backend/internal/api/handlers/health_handler.go`、`backend/internal/dbstore/migrator.go`
-- [ ] T037 [US3] 在请求链路注入并回传 `X-Request-ID` `backend/internal/api/middleware/request_id.go`、`backend/internal/api/router.go`
+- [x] T033 [US3] 完善 logger 字段输出（module/level/time/request_id/task_id/error_code）`backend/internal/pkg/logger/logger.go`
+- [x] T034 [US3] 实现错误码分段常量与英文映射（STARTUP/STORAGE/API）`backend/internal/pkg/errcode/codes.go`、`backend/internal/pkg/errcode/messages.go`
+- [x] T035 [US3] 实现统一错误响应转换 `backend/internal/api/response/error.go`、`backend/internal/api/middleware/error_handler.go`
+- [x] T036 [US3] 移除并替换裸控制台打印为统一 logger `backend/cmd/server/main.go`、`backend/internal/api/handlers/health_handler.go`、`backend/internal/dbstore/migrator.go`
+- [x] T037 [US3] 在请求链路注入并回传 `X-Request-ID` `backend/internal/api/middleware/request_id.go`、`backend/internal/api/router.go`
 
 **检查点**: US3 独立可验收（结构化日志 + 统一错误码）。
 
@@ -127,15 +127,15 @@
 
 **目的**: 收尾、文档一致性与整体验收。
 
-- [ ] T038 [P] 对齐并完善 OpenAPI 契约（固定本阶段健康端点为 `/api/v1/health`）`specs/001-stage1-skeleton/contracts/openapi.yaml`
-- [ ] T039 更新阶段文档与运维说明（含独立启动步骤）`specs/001-stage1-skeleton/quickstart.md`、`specs/001-stage1-skeleton/checklists/requirements.md`
-- [ ] T040 [P] 新增性能验收脚本（5 分钟硬阈值 / 2 分钟目标 / 3 秒健康接口）`scripts/perf/verify-stage1-sla.mjs`
-- [ ] T041 [P] 补充跨故事回归测试入口 `backend/tests/integration/stage1_smoke_test.go`、`frontend/tests/integration/stage1_smoke.spec.ts`
-- [ ] T051 [P] 新增默认零出网验收脚本并记录结果（对应 SC-006）`scripts/security/verify-zero-egress.mjs`、`specs/001-stage1-skeleton/checklists/requirements.md`
-- [ ] T054 [P] 新增最小审计事件验收脚本并记录结果（对应 SC-007）`scripts/audit/verify-minimum-audit-events.mjs`、`specs/001-stage1-skeleton/checklists/requirements.md`
-- [ ] T055 新增 SC-001 人工计时验收并记录结果（新成员 10 分钟内完成一键启动并访问前后端）`specs/001-stage1-skeleton/checklists/requirements.md`
-- [ ] T042 执行并记录阶段验收结果（含性能指标与覆盖率）`specs/001-stage1-skeleton/checklists/requirements.md`
-- [ ] T050 [P] 增加禁止裸控制台打印的静态检查与 CI 门禁 `scripts/lint/no-raw-console.mjs`、`.github/workflows/ci.yml`、`backend/Makefile`、`frontend/package.json`
+- [X] T038 [P] 对齐并完善 OpenAPI 契约（固定本阶段健康端点为 `/api/v1/health`）`specs/001-stage1-skeleton/contracts/openapi.yaml`
+- [X] T039 更新阶段文档与运维说明（含独立启动步骤）`specs/001-stage1-skeleton/quickstart.md`、`specs/001-stage1-skeleton/checklists/requirements.md`
+- [X] T040 [P] 新增性能验收脚本（5 分钟硬阈值 / 2 分钟目标 / 3 秒健康接口）`scripts/perf/verify-stage1-sla.mjs`
+- [X] T041 [P] 补充跨故事回归测试入口 `backend/tests/integration/stage1_smoke_test.go`、`frontend/tests/integration/stage1_smoke.spec.ts`
+- [X] T051 [P] 新增默认零出网验收脚本并记录结果（对应 SC-006）`scripts/security/verify-zero-egress.mjs`、`specs/001-stage1-skeleton/checklists/requirements.md`
+- [X] T054 [P] 新增最小审计事件验收脚本并记录结果（对应 SC-007）`scripts/audit/verify-minimum-audit-events.mjs`、`specs/001-stage1-skeleton/checklists/requirements.md`
+- [X] T055 新增 SC-001 人工计时验收并记录结果（新成员 10 分钟内完成一键启动并访问前后端）`specs/001-stage1-skeleton/checklists/requirements.md`
+- [X] T042 执行并记录阶段验收结果（含性能指标与覆盖率）`specs/001-stage1-skeleton/checklists/requirements.md`
+- [X] T050 [P] 增加禁止裸控制台打印的静态检查与 CI 门禁 `scripts/lint/no-raw-console.mjs`、`.github/workflows/ci.yml`、`backend/Makefile`、`frontend/package.json`
 
 ---
 

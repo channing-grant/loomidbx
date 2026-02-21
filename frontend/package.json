@@ -8,6 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "lint": "eslint .",
+    "lint:no-raw-console": "node ../scripts/lint/no-raw-console.mjs",
     "test": "vitest run"
   },
   "dependencies": {

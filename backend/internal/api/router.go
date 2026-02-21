@@ -22,7 +22,7 @@ import (
 func NewRouter(log *slog.Logger) *gin.Engine {
 	gin.SetMode(gin.ReleaseMode)
 	router := gin.New()
-	router.Use(gin.Recovery())
+	router.Use(middleware.RecoveryWithResponse(log))
 	router.Use(middleware.RequestID())
 
 	apiV1 := router.Group("/api/v1")

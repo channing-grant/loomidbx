@@ -1,9 +1,21 @@
+// 单元测试：阶段 1 后端入口最小可启动（引导流程）。
+//
+// 对应任务：specs/001-stage1-skeleton/tasks.md 中的 T043 [P] ——
+// 「补充阶段 1 后端入口最小可启动测试（先写且先失败）」。
+//
+// 完整测试内容：
+//   - 使用 LoadWithAudit 加载 dev 配置并写入审计，断言配置加载成功且 server.port 有效。
+//   - 使用 Migrator.RunWithPath 在临时 DB 上执行迁移（backend/migrations），断言迁移成功。
+//   - 使用 api.NewRouter 构建路由，对 GET /api/v1/health 发起请求，断言返回 200。
+//   - 不真正启动 HTTP 服务，仅验证引导链路（配置 → 迁移 → 路由）与健康端点可访问。
 package bootstrap
 
 import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"path/filepath"
+	"runtime"
 	"testing"
 
 	"loomidbx/backend/internal/api"
@@ -13,8 +25,14 @@ import (
 	"loomidbx/backend/internal/pkg/logger"
 )
 
-// TestServerBootstrap_MinimumStartup
-// 对应 T043：校验引导流程能加载配置、执行迁移骨架并暴露健康路由。
+func migrationsDir(t *testing.T) string {
+	t.Helper()
+	_, file, _, _ := runtime.Caller(0)
+	return filepath.Join(filepath.Dir(file), "..", "..", "..", "migrations")
+}
+
+// TestServerBootstrap_MinimumStartup 校验引导流程能加载配置、执行迁移并暴露健康路由。
+// 对应 tasks.md T043。
 func TestServerBootstrap_MinimumStartup(t *testing.T) {
 	ctx := context.Background()
 	recorder := pkgaudit.NewMemoryRecorder(logger.New("INFO", "json"))
@@ -28,7 +46,8 @@ func TestServerBootstrap_MinimumStartup(t *testing.T) {
 	}
 
 	migrator := dbstore.NewMigrator(logger.New(cfg.Log.Level, cfg.Log.Format), recorder)
-	if err := migrator.Run(ctx); err != nil {
+	dbPath := filepath.Join(t.TempDir(), "bootstrap.db")
+	if err := migrator.RunWithPath(ctx, dbPath, migrationsDir(t)); err != nil {
 		t.Fatalf("expected bootstrap migration step to succeed: %v", err)
 	}
 
