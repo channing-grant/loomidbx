@@ -23,6 +23,43 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HealthResponse'
+        '400':
+          description: 请求参数错误（API_BAD_REQUEST）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                badRequest:
+                  value:
+                    code: API_BAD_REQUEST
+                    message: Bad request
+        '500':
+          description: 内部错误（API_INTERNAL_ERROR / STORAGE_*）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                internal:
+                  value:
+                    code: API_INTERNAL_ERROR
+                    message: Internal server error
+                storageFailure:
+                  value:
+                    code: STORAGE_MIGRATION_FAILED
+                    message: Database migration failed
+        '503':
+          description: 启动/基础设施暂不可用（STARTUP_*）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                startupUnavailable:
+                  value:
+                    code: STARTUP_PORT_IN_USE
+                    message: Port already in use
         default:
           description: 服务不可用或内部错误
           content:

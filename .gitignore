@@ -24,3 +24,18 @@ Thumbs.db
 
 # 临时文件
 *.log
+*.tmp
+
+# 通用环境变量
+.env*
+
+# Node.js / 前端构建
+node_modules/
+dist/
+build/
+
+# Go 构建产物
+*.exe
+*.test
+*.out
+vendor/

@@ -1,0 +1,12 @@
+{
+  "name": "loomidbx-workspace",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "lint": "npm run lint --prefix frontend",
+    "test": "npm run test --prefix frontend",
+    "build": "npm run build --prefix frontend"
+  }
+}

@@ -14,13 +14,13 @@
 
 **目的**: 完成前后端工程骨架与基础开发脚手架。
 
-- [ ] T001 创建后端基础目录与入口骨架 `backend/cmd/server/main.go`、`backend/internal/api/.gitkeep`、`backend/internal/dbstore/.gitkeep`、`backend/internal/pkg/.gitkeep`
-- [ ] T002 初始化后端模块与依赖声明 `backend/go.mod`
-- [ ] T003 [P] 创建前端 Vite+Vue3 入口骨架 `frontend/package.json`、`frontend/vite.config.ts`、`frontend/src/main.ts`、`frontend/src/App.vue`
-- [ ] T004 [P] 创建根目录一键启动脚本与并发启动配置 `package.json`、`scripts/dev.mjs`
-- [ ] T005 [P] 建立基础开发命令（lint/test/build）`backend/Makefile`、`frontend/package.json`
-- [ ] T043 [P] 补充阶段 1 后端入口最小可启动测试（先写且先失败）`backend/tests/unit/bootstrap/main_bootstrap_test.go`
-- [ ] T044 [P] 补充阶段 1 前端入口最小渲染测试（先写且先失败）`frontend/tests/unit/bootstrap/app_bootstrap.spec.ts`
+- [X] T001 创建后端基础目录与入口骨架 `backend/cmd/server/main.go`、`backend/internal/api/.gitkeep`、`backend/internal/dbstore/.gitkeep`、`backend/internal/pkg/.gitkeep`
+- [X] T002 初始化后端模块与依赖声明 `backend/go.mod`
+- [X] T003 [P] 创建前端 Vite+Vue3 入口骨架 `frontend/package.json`、`frontend/vite.config.ts`、`frontend/src/main.ts`、`frontend/src/App.vue`
+- [X] T004 [P] 创建根目录一键启动脚本与并发启动配置 `package.json`、`scripts/dev.mjs`
+- [X] T005 [P] 建立基础开发命令（lint/test/build）`backend/Makefile`、`frontend/package.json`
+- [X] T043 [P] 补充阶段 1 后端入口最小可启动测试（先写且先失败）`backend/tests/unit/bootstrap/main_bootstrap_test.go`
+- [X] T044 [P] 补充阶段 1 前端入口最小渲染测试（先写且先失败）`frontend/tests/unit/bootstrap/app_bootstrap.spec.ts`
 
 ---
 
@@ -30,25 +30,25 @@
 
 **⚠️ 关键**: 本阶段完成前不得开始用户故事任务。
 
-- [ ] T013 在实现前固化错误码规范文档（命名/分段/示例/HTTP 映射）`specs/001-stage1-skeleton/spec.md`、`specs/001-stage1-skeleton/contracts/openapi.yaml`
+- [X] T013 在实现前固化错误码规范文档（命名/分段/示例/HTTP 映射）`specs/001-stage1-skeleton/spec.md`、`specs/001-stage1-skeleton/contracts/openapi.yaml`
 
 ### 阶段 2 的测试（先写且先失败）
 
-- [ ] T045 [P] 编写 `/api/v1` 路由分组与统一响应结构测试 `backend/tests/unit/api/router_base_test.go`、`backend/tests/unit/api/response_shape_test.go`
-- [ ] T046 [P] 编写 Request-ID 中间件行为测试（后端生成、接收并回传；前端透传为可选场景）`backend/tests/unit/api/request_id_middleware_test.go`
-- [ ] T047 [P] 编写默认零出网与外部调用开关测试 `backend/tests/unit/security/egress_policy_test.go`
-- [ ] T052 [P] 编写最小审计事件覆盖测试（启动/停止/配置加载/迁移执行，失败场景断言错误码）`backend/tests/unit/audit/minimum_audit_events_test.go`
+- [X] T045 [P] 编写 `/api/v1` 路由分组与统一响应结构测试 `backend/tests/unit/api/router_base_test.go`、`backend/tests/unit/api/response_shape_test.go`
+- [X] T046 [P] 编写 Request-ID 中间件行为测试（后端生成、接收并回传；前端透传为可选场景）`backend/tests/unit/api/request_id_middleware_test.go`
+- [X] T047 [P] 编写默认零出网与外部调用开关测试 `backend/tests/unit/security/egress_policy_test.go`
+- [X] T052 [P] 编写最小审计事件覆盖测试（启动/停止/配置加载/迁移执行，失败场景断言错误码）`backend/tests/unit/audit/minimum_audit_events_test.go`
 
-- [ ] T006 实现统一配置加载与默认值 `backend/internal/pkg/config/config.go`、`backend/configs/dev.yaml`
-- [ ] T007 [P] 建立 API 路由主干与 `/api/v1` 分组 `backend/internal/api/router.go`
-- [ ] T008 [P] 建立统一 JSON 响应结构 `backend/internal/api/response/response.go`
-- [ ] T009 [P] 创建错误码包基础结构 `backend/internal/pkg/errcode/codes.go`、`backend/internal/pkg/errcode/messages.go`
-- [ ] T010 [P] 创建结构化日志封装骨架 `backend/internal/pkg/logger/logger.go`
-- [ ] T011 [P] 创建 Request-ID 中间件骨架 `backend/internal/api/middleware/request_id.go`
-- [ ] T012 组装服务启动流程（配置、logger、router）`backend/cmd/server/main.go`
-- [ ] T048 实现默认零出网策略与显式外部调用开关（默认关闭）`backend/internal/pkg/config/config.go`、`backend/internal/pkg/security/egress.go`、`backend/configs/dev.yaml`
-- [ ] T049 [P] 增加日志敏感信息保护规则（禁止字段值/SQL 返回内容落日志）`backend/internal/pkg/logger/logger.go`、`backend/tests/unit/logger/redaction_test.go`
-- [ ] T053 实现最小审计事件记录器并接入启动/配置/迁移路径 `backend/internal/pkg/audit/audit.go`、`backend/cmd/server/main.go`、`backend/internal/pkg/config/config.go`、`backend/internal/dbstore/migrator.go`
+- [X] T006 实现统一配置加载与默认值 `backend/internal/pkg/config/config.go`、`backend/configs/dev.yaml`
+- [X] T007 [P] 建立 API 路由主干与 `/api/v1` 分组 `backend/internal/api/router.go`
+- [X] T008 [P] 建立统一 JSON 响应结构 `backend/internal/api/response/response.go`
+- [X] T009 [P] 创建错误码包基础结构 `backend/internal/pkg/errcode/codes.go`、`backend/internal/pkg/errcode/messages.go`
+- [X] T010 [P] 创建结构化日志封装骨架 `backend/internal/pkg/logger/logger.go`
+- [X] T011 [P] 创建 Request-ID 中间件骨架 `backend/internal/api/middleware/request_id.go`
+- [X] T012 组装服务启动流程（配置、logger、router）`backend/cmd/server/main.go`
+- [X] T048 实现默认零出网策略与显式外部调用开关（默认关闭）`backend/internal/pkg/config/config.go`、`backend/internal/pkg/security/egress.go`、`backend/configs/dev.yaml`
+- [X] T049 [P] 增加日志敏感信息保护规则（禁止字段值/SQL 返回内容落日志）`backend/internal/pkg/logger/logger.go`、`backend/tests/unit/logger/redaction_test.go`
+- [X] T053 实现最小审计事件记录器并接入启动/配置/迁移路径 `backend/internal/pkg/audit/audit.go`、`backend/cmd/server/main.go`、`backend/internal/pkg/config/config.go`、`backend/internal/dbstore/migrator.go`
 
 **检查点**: 基础层完成，可进入用户故事开发。
 
