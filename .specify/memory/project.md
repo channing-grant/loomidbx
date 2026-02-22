@@ -147,3 +147,4 @@ frontend/
 3. 隐私与安全需求请参见: `.specify/memory/security_requirement.md`
 4. 数据生成方案请参见: `docs/data-generation-engine.md`
 5. 数据回滚方案请参见: `docs/rollback-solution.md`
+6. UI 框架请参见：`docs/ui-skeleton/skeleton_agreement.md`

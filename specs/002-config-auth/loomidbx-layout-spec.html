@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LoomiDBX · 页面框架约定</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg:       #0e1117;
+    --bg2:      #161b25;
+    --bg3:      #1e2636;
+    --border:   #263145;
+    --accent:   #3b82f6;
+    --accent2:  #22d3ee;
+    --text:     #e2e8f0;
+    --muted:    #64748b;
+    --success:  #22c55e;
+    --warn:     #f59e0b;
+    --error:    #ef4444;
+    --font-body: 'IBM Plex Sans', sans-serif;
+    --font-mono: 'IBM Plex Mono', monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* ---- TABS ---- */
+  .tab-bar {
+    display: flex;
+    gap: 4px;
+    padding: 16px 24px 0;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg2);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    flex-wrap: wrap;
+  }
+  .tab {
+    padding: 8px 16px;
+    border-radius: 6px 6px 0 0;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--muted);
+    border: 1px solid transparent;
+    border-bottom: none;
+    background: transparent;
+    transition: all .15s;
+    font-family: var(--font-body);
+    white-space: nowrap;
+  }
+  .tab:hover { color: var(--text); background: var(--bg3); }
+  .tab.active {
+    color: var(--accent2);
+    background: var(--bg);
+    border-color: var(--border);
+    border-bottom-color: var(--bg);
+  }
+
+  .panel { display: none; padding: 24px; max-width: 1200px; margin: 0 auto; }
+  .panel.active { display: block; }
+
+  /* ---- SECTION HEADING ---- */
+  h1 { font-size: 22px; font-weight: 600; margin-bottom: 6px; }
+  h2 { font-size: 16px; font-weight: 600; margin: 24px 0 10px; color: var(--accent2); letter-spacing: .04em; text-transform: uppercase; font-size: 11px; }
+  h3 { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+  p  { color: var(--muted); line-height: 1.7; margin-bottom: 10px; }
+
+  /* ---- CARD ---- */
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .card-row { display: flex; gap: 16px; flex-wrap: wrap; }
+  .card-row .card { flex: 1; min-width: 260px; }
+
+  /* ---- CODE BLOCK ---- */
+  pre {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 18px;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    overflow-x: auto;
+    line-height: 1.8;
+    margin-bottom: 12px;
+  }
+  .kw  { color: var(--accent2); }
+  .str { color: #86efac; }
+  .cm  { color: var(--muted); }
+  .fn  { color: #fbbf24; }
+  .tag { color: #f472b6; }
+  .prop{ color: #93c5fd; }
+
+  /* ---- BADGE ---- */
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    vertical-align: middle;
+  }
+  .badge-blue   { background: #1e3a5f; color: var(--accent2); }
+  .badge-green  { background: #14532d; color: #4ade80; }
+  .badge-yellow { background: #451a03; color: #fbbf24; }
+  .badge-red    { background: #450a0a; color: #f87171; }
+  .badge-gray   { background: var(--bg3); color: var(--muted); }
+  .badge-purple { background: #2e1065; color: #c4b5fd; }
+
+  /* ---- TABLE ---- */
+  table { width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 13px; }
+  th { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--border); color: var(--muted); font-weight: 500; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
+  td { padding: 8px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+
+  /* ---- SHELL MOCKUP ---- */
+  .shell-mock {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    display: flex;
+    height: 440px;
+    background: var(--bg3);
+  }
+  .shell-sidebar {
+    width: 220px;
+    flex-shrink: 0;
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+  }
+  .shell-logo {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .logo-mark {
+    width: 28px; height: 28px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: #fff;
+  }
+  .logo-text { font-weight: 600; font-size: 14px; letter-spacing: .02em; }
+
+  .nav-group { padding: 12px 0; }
+  .nav-group-label {
+    padding: 0 12px 6px;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .nav-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 7px 14px;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 13px;
+    border-left: 2px solid transparent;
+    transition: all .12s;
+  }
+  .nav-item:hover { color: var(--text); background: var(--bg3); }
+  .nav-item.active { color: var(--accent2); background: rgba(34,211,238,.06); border-left-color: var(--accent2); }
+  .nav-icon { width: 16px; font-size: 14px; text-align: center; }
+
+  .shell-topbar {
+    height: 44px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    gap: 8px;
+    background: var(--bg2);
+    flex-shrink: 0;
+  }
+  .breadcrumb { color: var(--muted); font-size: 12px; }
+  .breadcrumb span { color: var(--text); }
+
+  .shell-main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  .shell-content {
+    flex: 1;
+    padding: 18px 20px;
+    overflow-y: auto;
+  }
+
+  .mock-table-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+  }
+  .mock-table-row:last-child { border-bottom: none; }
+  .mock-cell { flex: 1; color: var(--text); }
+  .mock-cell.muted { color: var(--muted); }
+  .mock-cell.sm { flex: 0.6; }
+  .mock-cell.lg { flex: 1.5; }
+  .mock-actions { display: flex; gap: 6px; }
+  .mock-btn {
+    padding: 3px 10px;
+    border-radius: 4px;
+    font-size: 11px;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--bg3);
+    color: var(--muted);
+  }
+  .mock-btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .mock-btn.danger  { border-color: #7f1d1d; color: #f87171; }
+
+  .status-dot {
+    width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+  }
+  .dot-green  { background: var(--success); box-shadow: 0 0 6px var(--success); }
+  .dot-red    { background: var(--error); }
+  .dot-yellow { background: var(--warn); }
+
+  /* ---- LOGIN MOCKUP ---- */
+  .login-mock {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 380px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  .login-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 32px 36px;
+    width: 320px;
+  }
+  .login-card h3 { font-size: 18px; margin-bottom: 4px; }
+  .mock-field {
+    margin-bottom: 14px;
+  }
+  .mock-field label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: .06em; }
+  .mock-input {
+    width: 100%;
+    height: 34px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .mock-submit {
+    width: 100%;
+    height: 36px;
+    background: var(--accent);
+    border: none;
+    border-radius: 6px;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 4px;
+    font-family: var(--font-body);
+  }
+
+  /* ---- DIVIDER ---- */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 20px 0;
+  }
+
+  /* ---- ROUTE TABLE ---- */
+  .route-block {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+  .route-block-head {
+    padding: 8px 14px;
+    background: var(--bg3);
+    border-bottom: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    font-family: var(--font-mono);
+  }
+
+  /* scroll */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg2); }
+  ::-webkit-scrollbar-thumb { background: var(--bg3); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<div class="tab-bar">
+  <button class="tab active" onclick="show('overview')">概览</button>
+  <button class="tab" onclick="show('layout')">Shell 结构</button>
+  <button class="tab" onclick="show('routes')">路由约定</button>
+  <button class="tab" onclick="show('nav')">导航注册</button>
+  <button class="tab" onclick="show('components')">组件约定</button>
+  <button class="tab" onclick="show('state')">状态管理</button>
+  <button class="tab" onclick="show('mockup')">视觉原型</button>
+</div>
+
+<!-- ============================================================ OVERVIEW -->
+<div class="panel active" id="panel-overview">
+  <h1>LoomiDBX 页面框架约定</h1>
+  <p>本文档是前端框架的全局约定，覆盖 Shell 结构、路由、导航注册、组件选型与状态管理。</p>
+
+  <div class="card-row">
+    <div class="card">
+      <h3>🏗 设计目标</h3>
+      <p>当前阶段：登录页、主壳、环境/连接 CRUD、测试连接。</p>
+      <p>后续阶段无需改壳，只需向路由与导航配置注册新模块（Schema、Generation、Tasks…）。</p>
+    </div>
+    <div class="card">
+      <h3>🔑 核心决策</h3>
+      <p><strong>两层布局：</strong>登录页完全独立于 Shell；其余页面均渲染于主 Shell 的 <code>&lt;router-view&gt;</code> 内。</p>
+      <p><strong>声明式导航：</strong>导航配置集中在 <code>src/router/nav.ts</code>，后续加模块只改此文件。</p>
+    </div>
+    <div class="card">
+      <h3>📦 技术栈确认</h3>
+      <p>Vite + Vue 3 + TypeScript<br>
+         PrimeVue 4 (Unstyled / Aura 主题)<br>
+         TailwindCSS v4<br>
+         Pinia + Vue Router 4<br>
+         Axios（封装于 services/）</p>
+    </div>
+  </div>
+
+  <h2>文件结构索引</h2>
+  <div class="card">
+    <pre><span class="cm">frontend/src/</span>
+├── <span class="kw">layouts/</span>
+│   ├── <span class="fn">AuthLayout.vue</span>        <span class="cm"># 登录页专用壳（无侧边栏）</span>
+│   └── <span class="fn">AppLayout.vue</span>         <span class="cm"># 主壳：Sidebar + Topbar + &lt;router-view&gt;</span>
+├── <span class="kw">router/</span>
+│   ├── <span class="fn">index.ts</span>              <span class="cm"># createRouter，守卫</span>
+│   └── <span class="fn">nav.ts</span>                <span class="cm"># ★ 导航注册表（NavItem[]）</span>
+├── <span class="kw">pages/</span>
+│   ├── <span class="kw">Login/</span>
+│   │   └── <span class="fn">LoginPage.vue</span>
+│   ├── <span class="kw">Environments/</span>
+│   │   ├── <span class="fn">EnvironmentListPage.vue</span>
+│   │   └── <span class="fn">EnvironmentFormDialog.vue</span>
+│   ├── <span class="kw">Connections/</span>
+│   │   ├── <span class="fn">ConnectionListPage.vue</span>
+│   │   └── <span class="fn">ConnectionFormDialog.vue</span>
+│   └── <span class="cm"># 后续阶段在此追加：Schema/ Generation/ Tasks/ …</span>
+├── <span class="kw">components/</span>             <span class="cm"># 全局复用组件</span>
+│   ├── <span class="fn">AppSidebar.vue</span>
+│   ├── <span class="fn">AppTopbar.vue</span>
+│   ├── <span class="fn">StatusBadge.vue</span>
+│   └── <span class="fn">ConfirmDeleteDialog.vue</span>
+├── <span class="kw">stores/</span>
+│   ├── <span class="fn">auth.ts</span>
+│   ├── <span class="fn">environments.ts</span>
+│   └── <span class="fn">connections.ts</span>
+├── <span class="kw">services/</span>               <span class="cm"># axios 封装，每模块一个文件</span>
+│   ├── <span class="fn">http.ts</span>               <span class="cm"># axios 实例 + 拦截器</span>
+│   ├── <span class="fn">auth.service.ts</span>
+│   ├── <span class="fn">environments.service.ts</span>
+│   └── <span class="fn">connections.service.ts</span>
+└── <span class="kw">composables/</span>            <span class="cm"># 业务逻辑 hooks</span>
+    ├── <span class="fn">useEnvironments.ts</span>
+    └── <span class="fn">useConnections.ts</span></pre>
+  </div>
+</div>
+
+<!-- ============================================================ LAYOUT -->
+<div class="panel" id="panel-layout">
+  <h1>Shell 结构</h1>
+  <p>两个布局组件，通过 Vue Router 的 <code>meta.layout</code> 字段切换。<code>App.vue</code> 只做动态布局分发。</p>
+
+  <h2>App.vue — 布局分发器</h2>
+  <div class="card">
+    <pre><span class="cm">// src/App.vue</span>
+<span class="tag">&lt;template&gt;</span>
+  <span class="tag">&lt;component :is=</span><span class="str">"currentLayout"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;router-view /&gt;</span>
+  <span class="tag">&lt;/component&gt;</span>
+<span class="tag">&lt;/template&gt;</span>
+
+<span class="tag">&lt;script setup lang=</span><span class="str">"ts"</span><span class="tag">&gt;</span>
+<span class="kw">import</span> { computed } <span class="kw">from</span> <span class="str">'vue'</span>
+<span class="kw">import</span> { useRoute } <span class="kw">from</span> <span class="str">'vue-router'</span>
+<span class="kw">import</span> AppLayout  <span class="kw">from</span> <span class="str">'@/layouts/AppLayout.vue'</span>
+<span class="kw">import</span> AuthLayout <span class="kw">from</span> <span class="str">'@/layouts/AuthLayout.vue'</span>
+
+<span class="kw">const</span> route = useRoute()
+<span class="kw">const</span> currentLayout = computed(() =>
+  route.meta.layout === <span class="str">'auth'</span> ? AuthLayout : AppLayout
+)
+<span class="tag">&lt;/script&gt;</span></pre>
+  </div>
+
+  <div class="divider"></div>
+  <h2>AppLayout.vue — 主壳结构</h2>
+  <div class="card">
+    <pre><span class="tag">&lt;template&gt;</span>
+  <span class="tag">&lt;div class=</span><span class="str">"flex h-screen bg-surface-ground overflow-hidden"</span><span class="tag">&gt;</span>
+
+    <span class="cm">&lt;!-- 侧边导航 --&gt;</span>
+    <span class="tag">&lt;AppSidebar class=</span><span class="str">"w-56 shrink-0"</span> <span class="tag">/&gt;</span>
+
+    <span class="cm">&lt;!-- 右侧容器 --&gt;</span>
+    <span class="tag">&lt;div class=</span><span class="str">"flex flex-col flex-1 min-w-0 overflow-hidden"</span><span class="tag">&gt;</span>
+
+      <span class="cm">&lt;!-- 顶栏：面包屑 + 用户头像 --&gt;</span>
+      <span class="tag">&lt;AppTopbar class=</span><span class="str">"h-11 shrink-0"</span> <span class="tag">/&gt;</span>
+
+      <span class="cm">&lt;!-- 主内容 --&gt;</span>
+      <span class="tag">&lt;main class=</span><span class="str">"flex-1 overflow-y-auto p-5"</span><span class="tag">&gt;</span>
+        <span class="tag">&lt;router-view /&gt;</span>
+      <span class="tag">&lt;/main&gt;</span>
+
+    <span class="tag">&lt;/div&gt;</span>
+  <span class="tag">&lt;/div&gt;</span>
+<span class="tag">&lt;/template&gt;</span></pre>
+    <p style="margin-top:10px">侧边栏宽度固定为 <code>w-56 (224px)</code>，响应式折叠为可选增强，不在当前阶段强制。</p>
+  </div>
+
+  <h2>AppSidebar.vue — 侧边栏实现要点</h2>
+  <div class="card">
+    <pre><span class="cm">// 消费 nav.ts 导航注册表，动态渲染导航项</span>
+<span class="kw">import</span> { navGroups } <span class="kw">from</span> <span class="str">'@/router/nav'</span>
+
+<span class="cm">// PrimeVue: 不使用 PanelMenu（折叠逻辑太重）</span>
+<span class="cm">// 改用原生 div + RouterLink，更易控制激活样式</span>
+<span class="tag">&lt;RouterLink</span>
+  <span class="kw">v-for</span><span class="tag">=</span><span class="str">"item in group.items"</span>
+  <span class="tag">:to=</span><span class="str">"item.to"</span>
+  <span class="tag">class=</span><span class="str">"nav-item"</span>
+  <span class="tag">active-class=</span><span class="str">"nav-item--active"</span>
+<span class="tag">&gt;</span>
+  <span class="tag">&lt;i :class=</span><span class="str">"item.icon"</span> <span class="tag">/&gt;</span>
+  <span class="tag">&lt;span&gt;</span>{{ item.label }}<span class="tag">&lt;/span&gt;</span>
+<span class="tag">&lt;/RouterLink&gt;</span></pre>
+  </div>
+
+  <h2>AuthLayout.vue — 登录壳</h2>
+  <div class="card">
+    <pre><span class="cm">// 极简：居中展示 slot 内容，不含导航</span>
+<span class="tag">&lt;template&gt;</span>
+  <span class="tag">&lt;div class=</span><span class="str">"min-h-screen flex items-center justify-center bg-surface-ground"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;slot /&gt;</span>
+  <span class="tag">&lt;/div&gt;</span>
+<span class="tag">&lt;/template&gt;</span></pre>
+  </div>
+</div>
+
+<!-- ============================================================ ROUTES -->
+<div class="panel" id="panel-routes">
+  <h1>路由约定</h1>
+  <p>所有路由集中声明于 <code>src/router/index.ts</code>。通过 <code>meta.requiresAuth</code> 驱动全局守卫；通过 <code>meta.layout</code> 驱动布局切换。</p>
+
+  <h2>路由表完整结构（含后续占位）</h2>
+  <div class="card">
+    <pre><span class="kw">const</span> routes: RouteRecordRaw[] = [
+
+  <span class="cm">// ── 认证域（无 Shell）──────────────────────</span>
+  {
+    path: <span class="str">'/login'</span>,
+    name: <span class="str">'Login'</span>,
+    component: () => <span class="fn">import</span>(<span class="str">'@/pages/Login/LoginPage.vue'</span>),
+    meta: { layout: <span class="str">'auth'</span>, requiresAuth: <span class="kw">false</span> }
+  },
+
+  <span class="cm">// ── 应用域（含 Shell）──────────────────────</span>
+  {
+    path: <span class="str">'/'</span>,
+    redirect: <span class="str">'/environments'</span>
+  },
+  {
+    path: <span class="str">'/environments'</span>,
+    name: <span class="str">'Environments'</span>,
+    component: () => <span class="fn">import</span>(<span class="str">'@/pages/Environments/EnvironmentListPage.vue'</span>),
+    meta: { requiresAuth: <span class="kw">true</span>, breadcrumb: <span class="str">'Environments'</span> }
+  },
+  {
+    path: <span class="str">'/connections'</span>,
+    name: <span class="str">'Connections'</span>,
+    component: () => <span class="fn">import</span>(<span class="str">'@/pages/Connections/ConnectionListPage.vue'</span>),
+    meta: { requiresAuth: <span class="kw">true</span>, breadcrumb: <span class="str">'Connections'</span> }
+  },
+
+  <span class="cm">// ── 后续阶段预留（实现时解注释）────────────</span>
+  <span class="cm">// { path: '/schema',     name: 'Schema',     … }</span>
+  <span class="cm">// { path: '/generation', name: 'Generation', … }</span>
+  <span class="cm">// { path: '/templates',  name: 'Templates',  … }</span>
+  <span class="cm">// { path: '/tasks',      name: 'Tasks',      … }</span>
+  <span class="cm">// { path: '/audit',      name: 'Audit',      … }</span>
+  <span class="cm">// { path: '/users',      name: 'Users',      … }</span>
+  <span class="cm">// { path: '/settings',   name: 'Settings',   … }</span>
+
+  <span class="cm">// ── 兜底 ──────────────────────────────────</span>
+  { path: <span class="str">'/:pathMatch(.*)*'</span>, redirect: <span class="str">'/environments'</span> }
+]</pre>
+  </div>
+
+  <h2>路由守卫</h2>
+  <div class="card">
+    <pre><span class="kw">router</span>.beforeEach((to, _from, next) => {
+  <span class="kw">const</span> auth = useAuthStore()
+  <span class="kw">if</span> (to.meta.requiresAuth && !auth.isLoggedIn) {
+    next({ name: <span class="str">'Login'</span>, query: { redirect: to.fullPath } })
+  } <span class="kw">else if</span> (to.name === <span class="str">'Login'</span> && auth.isLoggedIn) {
+    next({ name: <span class="str">'Environments'</span> })     <span class="cm">// 已登录不允许回登录页</span>
+  } <span class="kw">else</span> {
+    next()
+  }
+})</pre>
+  </div>
+
+  <h2>meta 字段说明</h2>
+  <div class="route-block">
+    <div class="route-block-head">RouteMetaFields</div>
+    <table>
+      <tr><th>字段</th><th>类型</th><th>说明</th></tr>
+      <tr><td><code>layout</code></td><td><code>'auth' | undefined</code></td><td>undefined = 使用 AppLayout；'auth' = AuthLayout</td></tr>
+      <tr><td><code>requiresAuth</code></td><td><code>boolean</code></td><td>是否要求登录态，守卫据此跳转</td></tr>
+      <tr><td><code>breadcrumb</code></td><td><code>string</code></td><td>顶栏面包屑文案，Topbar 从 route.meta 读取</td></tr>
+      <tr><td><code>permission</code></td><td><code>string?</code></td><td>可选，后续角色权限扩展用（Admin only 页面）</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- ============================================================ NAV -->
+<div class="panel" id="panel-nav">
+  <h1>导航注册约定</h1>
+  <p>导航配置与路由解耦，集中在 <code>src/router/nav.ts</code>。后续新增模块只需在对应分组追加一个 <code>NavItem</code>，侧边栏自动渲染。</p>
+
+  <h2>nav.ts 完整结构</h2>
+  <div class="card">
+    <pre><span class="cm">// src/router/nav.ts</span>
+<span class="kw">export interface</span> NavItem {
+  label: <span class="kw">string</span>
+  to:    <span class="kw">string</span>
+  icon:  <span class="kw">string</span>       <span class="cm">// PrimeIcons class，如 'pi pi-server'</span>
+  badge?: <span class="kw">string</span>      <span class="cm">// 可选角标（如 'New'）</span>
+}
+
+<span class="kw">export interface</span> NavGroup {
+  label: <span class="kw">string</span>
+  items: NavItem[]
+}
+
+<span class="kw">export const</span> navGroups: NavGroup[] = [
+
+  <span class="cm">// ── 当前阶段已实现 ─────────────────────</span>
+  {
+    label: <span class="str">'Infrastructure'</span>,
+    items: [
+      { label: <span class="str">'Environments'</span>, to: <span class="str">'/environments'</span>, icon: <span class="str">'pi pi-th-large'</span>  },
+      { label: <span class="str">'Connections'</span>,  to: <span class="str">'/connections'</span>,  icon: <span class="str">'pi pi-server'</span>    },
+    ]
+  },
+
+  <span class="cm">// ── 后续阶段预留（visible: false 可隐藏）──</span>
+  {
+    label: <span class="str">'Data Studio'</span>,
+    items: [
+      { label: <span class="str">'Schema'</span>,     to: <span class="str">'/schema'</span>,     icon: <span class="str">'pi pi-sitemap'</span>  },
+      { label: <span class="str">'Generation'</span>, to: <span class="str">'/generation'</span>, icon: <span class="str">'pi pi-bolt'</span>     },
+      { label: <span class="str">'Templates'</span>,  to: <span class="str">'/templates'</span>,  icon: <span class="str">'pi pi-copy'</span>     },
+    ]
+  },
+  {
+    label: <span class="str">'Operations'</span>,
+    items: [
+      { label: <span class="str">'Tasks'</span>,   to: <span class="str">'/tasks'</span>,   icon: <span class="str">'pi pi-play-circle'</span> },
+      { label: <span class="str">'Audit'</span>,   to: <span class="str">'/audit'</span>,   icon: <span class="str">'pi pi-list-check'</span>  },
+    ]
+  },
+  {
+    label: <span class="str">'Administration'</span>,
+    items: [
+      { label: <span class="str">'Users'</span>,    to: <span class="str">'/users'</span>,    icon: <span class="str">'pi pi-users'</span>   },
+      { label: <span class="str">'Settings'</span>, to: <span class="str">'/settings'</span>, icon: <span class="str">'pi pi-cog'</span>     },
+    ]
+  },
+]</pre>
+  </div>
+
+  <div class="card" style="border-color: #1e3a5f;">
+    <h3 style="color: var(--accent2)">🔑 后续阶段扩展方式</h3>
+    <p>新增 Schema 扫描页面时，仅需：</p>
+    <p>① 在 <code>nav.ts</code> 的 Data Studio 分组中将 Schema 项的 <code>visible</code> 改为 <code>true</code>（或直接解注释）</p>
+    <p>② 在 <code>router/index.ts</code> 中解注释对应路由</p>
+    <p>③ 创建 <code>pages/Schema/SchemaPage.vue</code></p>
+    <p><strong>不需要修改任何布局或 Shell 代码。</strong></p>
+  </div>
+</div>
+
+<!-- ============================================================ COMPONENTS -->
+<div class="panel" id="panel-components">
+  <h1>组件约定</h1>
+  <p>基于 PrimeVue 4 的组件选型与使用规范。原则：优先使用 PrimeVue 组件，通用交互逻辑封装为复用组件。</p>
+
+  <h2>各页面组件选型</h2>
+
+  <div class="route-block">
+    <div class="route-block-head">登录页 · LoginPage.vue</div>
+    <table>
+      <tr><th>用途</th><th>PrimeVue 组件</th><th>注意</th></tr>
+      <tr><td>表单容器</td><td><code>Card</code></td><td>width: 360px，居中</td></tr>
+      <tr><td>用户名</td><td><code>InputText</code></td><td>fluid，带 label</td></tr>
+      <tr><td>密码</td><td><code>Password</code> :feedback="false"</td><td>隐藏强度计</td></tr>
+      <tr><td>提交</td><td><code>Button</code> type="submit"</td><td>fluid，loading 状态</td></tr>
+      <tr><td>表单校验</td><td>vee-validate + zod</td><td>字段级实时提示</td></tr>
+      <tr><td>错误提示</td><td><code>Message</code> severity="error"</td><td>API 错误码映射</td></tr>
+    </table>
+  </div>
+
+  <div class="route-block">
+    <div class="route-block-head">列表页通用模式 · EnvironmentListPage / ConnectionListPage</div>
+    <table>
+      <tr><th>用途</th><th>PrimeVue 组件</th><th>注意</th></tr>
+      <tr><td>数据列表</td><td><code>DataTable</code> + <code>Column</code></td><td>paginator, rows=20</td></tr>
+      <tr><td>新建/编辑</td><td><code>Button</code> → 弹出 Dialog</td><td>统一放页面右上角</td></tr>
+      <tr><td>搜索过滤</td><td><code>IconField</code> + <code>InputText</code></td><td>filter by name，本地过滤</td></tr>
+      <tr><td>状态展示</td><td><code>Tag</code></td><td>severity: success/warn/danger</td></tr>
+      <tr><td>行操作</td><td><code>Button</code> text+rounded</td><td>Edit / Delete / Test 三个按钮</td></tr>
+      <tr><td>删除确认</td><td><code>ConfirmDialog</code> 全局</td><td>封装成 ConfirmDeleteDialog</td></tr>
+      <tr><td>全局通知</td><td><code>Toast</code> 全局唯一</td><td>放在 AppLayout 挂载</td></tr>
+    </table>
+  </div>
+
+  <div class="route-block">
+    <div class="route-block-head">表单弹窗通用模式 · *FormDialog.vue</div>
+    <table>
+      <tr><th>用途</th><th>PrimeVue 组件</th><th>注意</th></tr>
+      <tr><td>弹窗容器</td><td><code>Dialog</code></td><td>modal=true, closable</td></tr>
+      <tr><td>文本字段</td><td><code>InputText</code> + <code>FloatLabel</code></td><td>统一使用 FloatLabel 风格</td></tr>
+      <tr><td>下拉选择</td><td><code>Select</code> (原 Dropdown)</td><td>DB类型、环境等</td></tr>
+      <tr><td>数字端口</td><td><code>InputNumber</code></td><td>min=1 max=65535</td></tr>
+      <tr><td>密码字段</td><td><code>Password</code> :feedback="false"</td><td>连接密码</td></tr>
+      <tr><td>底部操作</td><td>footer slot: Cancel + Save</td><td>Save 带 loading</td></tr>
+      <tr><td>连接测试</td><td><code>Button</code> outlined → <code>Tag</code> 反馈</td><td>仅 Connection 表单有此按钮</td></tr>
+    </table>
+  </div>
+
+  <h2>连接测试 UX 约定</h2>
+  <div class="card">
+    <pre><span class="cm">// ConnectionFormDialog 内：测试连接状态机</span>
+<span class="kw">type</span> TestStatus = <span class="str">'idle'</span> | <span class="str">'testing'</span> | <span class="str">'success'</span> | <span class="str">'failed'</span>
+
+<span class="cm">// UI 状态映射：</span>
+<span class="cm">// idle    → Button "Test Connection" (outlined)</span>
+<span class="cm">// testing → Button loading + disabled</span>
+<span class="cm">// success → Tag severity="success" "Connected"  + 可保存</span>
+<span class="cm">// failed  → Tag severity="danger"  "Failed"</span>
+<span class="cm">//           + Message 展示 error.code + error.message</span>
+
+<span class="cm">// 重要：修改任意连接字段后，testStatus 重置为 'idle'</span>
+<span class="kw">watch</span>(formValues, () => { testStatus.value = <span class="str">'idle'</span> })</pre>
+  </div>
+
+  <h2>全局 Toast 使用约定</h2>
+  <div class="card">
+    <pre><span class="cm">// AppLayout.vue 挂载唯一 Toast</span>
+<span class="tag">&lt;Toast position=</span><span class="str">"top-right"</span> <span class="tag">/&gt;</span>
+
+<span class="cm">// 各页面通过 composable 调用（不直接 inject useToast）</span>
+<span class="cm">// services/toast.ts 封装：</span>
+<span class="kw">export const</span> toast = {
+  success: (msg: <span class="kw">string</span>) => { <span class="cm">/* ... */</span> },
+  error:   (code: <span class="kw">string</span>, msg: <span class="kw">string</span>) => { <span class="cm">/* 显示 code + msg */</span> },
+  warn:    (msg: <span class="kw">string</span>) => { <span class="cm">/* ... */</span> },
+}</pre>
+  </div>
+</div>
+
+<!-- ============================================================ STATE -->
+<div class="panel" id="panel-state">
+  <h1>状态管理约定</h1>
+  <p>Pinia stores 只负责服务端状态的本地映射，不含 UI 状态（loading/dialog open 等）。UI 状态用 <code>ref()</code> 在组件/composable 内管理。</p>
+
+  <h2>Store 职责边界</h2>
+
+  <div class="card-row">
+    <div class="card">
+      <h3>Pinia Store 负责</h3>
+      <p>从 API 获取的数据列表、当前选中项、分页信息。支持跨页面/组件共享的服务端状态。</p>
+      <pre style="margin-top:10px"><span class="cm">// stores/environments.ts</span>
+<span class="kw">const</span> useEnvironmentsStore = defineStore(<span class="str">'environments'</span>, () => {
+  <span class="kw">const</span> list = ref&lt;Environment[]&gt;([])
+  <span class="kw">const</span> fetch = <span class="kw">async</span> () => { <span class="cm">/* ... */</span> }
+  <span class="kw">const</span> create = <span class="kw">async</span> (dto) => { <span class="cm">/* ... */</span> }
+  <span class="kw">const</span> update = <span class="kw">async</span> (id, dto) => { <span class="cm">/* ... */</span> }
+  <span class="kw">const</span> remove = <span class="kw">async</span> (id) => { <span class="cm">/* ... */</span> }
+  <span class="kw">return</span> { list, fetch, create, update, remove }
+})</pre>
+    </div>
+    <div class="card">
+      <h3>组件/Composable 负责</h3>
+      <p>Dialog 的 open/close、表单 loading、当前编辑行等 UI 状态，不放入 store。</p>
+      <pre style="margin-top:10px"><span class="cm">// composables/useEnvironments.ts</span>
+<span class="kw">export function</span> <span class="fn">useEnvironments</span>() {
+  <span class="kw">const</span> store = useEnvironmentsStore()
+  <span class="kw">const</span> dialogOpen  = ref(<span class="kw">false</span>)
+  <span class="kw">const</span> editTarget  = ref&lt;Environment | <span class="kw">null</span>&gt;(<span class="kw">null</span>)
+  <span class="kw">const</span> submitting  = ref(<span class="kw">false</span>)
+
+  <span class="kw">const</span> openCreate = () => {
+    editTarget.value = <span class="kw">null</span>
+    dialogOpen.value = <span class="kw">true</span>
+  }
+  <span class="kw">const</span> openEdit = (env: Environment) => {
+    editTarget.value = env
+    dialogOpen.value = <span class="kw">true</span>
+  }
+  <span class="kw">return</span> { ...store, dialogOpen, editTarget, submitting, openCreate, openEdit }
+}</pre>
+    </div>
+  </div>
+
+  <h2>auth store 结构</h2>
+  <div class="card">
+    <pre><span class="cm">// stores/auth.ts</span>
+<span class="kw">const</span> useAuthStore = defineStore(<span class="str">'auth'</span>, () => {
+  <span class="kw">const</span> user       = ref&lt;User | <span class="kw">null</span>&gt;(<span class="kw">null</span>)
+  <span class="kw">const</span> token      = ref&lt;<span class="kw">string</span> | <span class="kw">null</span>&gt;(localStorage.getItem(<span class="str">'token'</span>))
+  <span class="kw">const</span> isLoggedIn = computed(() => !!token.value)
+
+  <span class="kw">const</span> login  = <span class="kw">async</span> (credentials) => { <span class="cm">/* POST /api/v1/auth/login */</span> }
+  <span class="kw">const</span> logout = <span class="kw">async</span> () => { <span class="cm">/* POST /api/v1/auth/logout; clear token */</span> }
+
+  <span class="kw">return</span> { user, token, isLoggedIn, login, logout }
+}, { persist: <span class="kw">true</span> })</pre>
+  </div>
+
+  <h2>HTTP 层约定</h2>
+  <div class="card">
+    <pre><span class="cm">// services/http.ts — axios 实例</span>
+<span class="kw">const</span> http = axios.create({ baseURL: <span class="kw">import.meta.env</span>.VITE_API_BASE_URL })
+
+<span class="cm">// Request 拦截：自动注入 Authorization 头</span>
+http.interceptors.request.use(cfg => {
+  <span class="kw">const</span> { token } = useAuthStore()
+  <span class="kw">if</span> (token.value) cfg.headers.Authorization = <span class="str">`Bearer ${token.value}`</span>
+  <span class="kw">return</span> cfg
+})
+
+<span class="cm">// Response 拦截：统一错误处理</span>
+http.interceptors.response.use(
+  res => res.data,           <span class="cm">// 直接解包 data</span>
+  err => {
+    <span class="kw">const</span> { code, message } = err.response?.data ?? {}
+    <span class="cm">// 401 → 清除 token 跳转登录</span>
+    <span class="kw">if</span> (err.response?.status === <span class="str">401</span>) { useAuthStore().logout() }
+    <span class="kw">return</span> Promise.reject({ code, message })
+  }
+)</pre>
+  </div>
+
+  <h2>env 配置约定</h2>
+  <div class="card">
+    <pre><span class="cm"># .env.development</span>
+<span class="prop">VITE_API_BASE_URL</span>=<span class="str">http://localhost:8080/api/v1</span>
+
+<span class="cm"># .env.production（嵌入 Go 时同源，留空或 /api/v1）</span>
+<span class="prop">VITE_API_BASE_URL</span>=<span class="str">/api/v1</span></pre>
+  </div>
+</div>
+
+<!-- ============================================================ MOCKUP -->
+<div class="panel" id="panel-mockup">
+  <h1>视觉原型</h1>
+  <p>以下为主壳与登录页的视觉草图，体现布局比例与信息层次。</p>
+
+  <h2>主壳 · Connections 列表页</h2>
+  <div class="shell-mock">
+    <!-- Sidebar -->
+    <div class="shell-sidebar">
+      <div class="shell-logo">
+        <div class="logo-mark">L</div>
+        <span class="logo-text">LoomiDBX</span>
+      </div>
+      <div class="nav-group">
+        <div class="nav-group-label">Infrastructure</div>
+        <div class="nav-item">
+          <span class="nav-icon">⊞</span> Environments
+        </div>
+        <div class="nav-item active">
+          <span class="nav-icon">◫</span> Connections
+        </div>
+      </div>
+      <div class="nav-group">
+        <div class="nav-group-label">Data Studio</div>
+        <div class="nav-item" style="opacity:.4">
+          <span class="nav-icon">⋈</span> Schema
+        </div>
+        <div class="nav-item" style="opacity:.4">
+          <span class="nav-icon">⚡</span> Generation
+        </div>
+        <div class="nav-item" style="opacity:.4">
+          <span class="nav-icon">❒</span> Templates
+        </div>
+      </div>
+      <div class="nav-group">
+        <div class="nav-group-label">Operations</div>
+        <div class="nav-item" style="opacity:.4">
+          <span class="nav-icon">▷</span> Tasks
+        </div>
+        <div class="nav-item" style="opacity:.4">
+          <span class="nav-icon">☰</span> Audit
+        </div>
+      </div>
+    </div>
+
+    <!-- Main -->
+    <div class="shell-main">
+      <div class="shell-topbar">
+        <span class="breadcrumb">Infrastructure › <span>Connections</span></span>
+        <div style="flex:1"></div>
+        <div style="width:24px;height:24px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700">A</div>
+      </div>
+
+      <div class="shell-content">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+          <div style="flex:1;font-weight:600;font-size:15px">Connections</div>
+          <div class="mock-btn primary" style="font-size:12px;padding:5px 14px">+ New Connection</div>
+        </div>
+
+        <!-- Table header -->
+        <div class="mock-table-row" style="color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em">
+          <div class="mock-cell sm"></div>
+          <div class="mock-cell lg">Name</div>
+          <div class="mock-cell">Host</div>
+          <div class="mock-cell sm">Type</div>
+          <div class="mock-cell sm">Env</div>
+          <div class="mock-cell sm">Status</div>
+          <div class="mock-actions">Actions</div>
+        </div>
+
+        <div class="mock-table-row">
+          <div class="mock-cell sm"><div class="status-dot dot-green"></div></div>
+          <div class="mock-cell lg">prod-mysql-01</div>
+          <div class="mock-cell muted">db.internal:3306</div>
+          <div class="mock-cell"><span class="badge badge-blue">MySQL</span></div>
+          <div class="mock-cell"><span class="badge badge-green">prod</span></div>
+          <div class="mock-cell"><span class="badge badge-green">OK</span></div>
+          <div class="mock-actions">
+            <div class="mock-btn">Test</div>
+            <div class="mock-btn">Edit</div>
+            <div class="mock-btn danger">Del</div>
+          </div>
+        </div>
+
+        <div class="mock-table-row">
+          <div class="mock-cell sm"><div class="status-dot dot-yellow"></div></div>
+          <div class="mock-cell lg">dev-postgres</div>
+          <div class="mock-cell muted">localhost:5432</div>
+          <div class="mock-cell"><span class="badge badge-purple">PG</span></div>
+          <div class="mock-cell"><span class="badge badge-blue">dev</span></div>
+          <div class="mock-cell"><span class="badge badge-yellow">Untested</span></div>
+          <div class="mock-actions">
+            <div class="mock-btn">Test</div>
+            <div class="mock-btn">Edit</div>
+            <div class="mock-btn danger">Del</div>
+          </div>
+        </div>
+
+        <div class="mock-table-row">
+          <div class="mock-cell sm"><div class="status-dot dot-red"></div></div>
+          <div class="mock-cell lg">staging-sqlserver</div>
+          <div class="mock-cell muted">192.168.1.55:1433</div>
+          <div class="mock-cell"><span class="badge badge-yellow">MSSQL</span></div>
+          <div class="mock-cell"><span class="badge badge-gray">staging</span></div>
+          <div class="mock-cell"><span class="badge badge-red">Failed</span></div>
+          <div class="mock-actions">
+            <div class="mock-btn">Test</div>
+            <div class="mock-btn">Edit</div>
+            <div class="mock-btn danger">Del</div>
+          </div>
+        </div>
+
+        <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);font-size:12px;color:var(--muted)">
+          3 connections · 1 active
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h2 style="margin-top:24px">登录页 · AuthLayout</h2>
+  <div class="login-mock">
+    <div class="login-card">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:20px">
+        <div class="logo-mark">L</div>
+        <div>
+          <h3>LoomiDBX</h3>
+          <p style="font-size:11px;margin:0;color:var(--muted)">Sign in to continue</p>
+        </div>
+      </div>
+      <div class="mock-field">
+        <label>Username</label>
+        <div class="mock-input">admin</div>
+      </div>
+      <div class="mock-field">
+        <label>Password</label>
+        <div class="mock-input" style="letter-spacing:.2em;color:var(--text)">••••••••</div>
+      </div>
+      <button class="mock-submit">Sign In</button>
+    </div>
+  </div>
+
+  <h2 style="margin-top:24px">Connection 表单弹窗示意</h2>
+  <div class="card" style="max-width:500px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <h3>New Connection</h3>
+      <span style="color:var(--muted);cursor:pointer;font-size:18px">✕</span>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
+      <div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.06em">Name</div>
+        <div class="mock-input" style="height:32px">my-connection</div>
+      </div>
+      <div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.06em">DB Type</div>
+        <div class="mock-input" style="height:32px;justify-content:space-between">MySQL <span>▾</span></div>
+      </div>
+      <div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.06em">Host</div>
+        <div class="mock-input" style="height:32px">localhost</div>
+      </div>
+      <div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.06em">Port</div>
+        <div class="mock-input" style="height:32px">3306</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--border);margin-top:8px">
+      <div class="mock-btn" style="font-size:12px;padding:5px 12px">Test Connection</div>
+      <span class="badge badge-green">✓ Connected</span>
+      <div style="flex:1"></div>
+      <div class="mock-btn" style="font-size:12px">Cancel</div>
+      <div class="mock-btn primary" style="font-size:12px">Save</div>
+    </div>
+  </div>
+</div>
+
+<script>
+function show(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'))
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'))
+  document.getElementById('panel-' + name).classList.add('active')
+  event.target.classList.add('active')
+}
+</script>
+</body>
+</html>

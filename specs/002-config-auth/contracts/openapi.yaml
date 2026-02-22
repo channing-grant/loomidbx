@@ -1,0 +1,531 @@
+openapi: 3.0.3
+info:
+  title: LoomiDBX API (Config & Auth)
+  description: |
+    配置库与认证功能 API：登录/登出、环境与连接 CRUD、连接测试、配置库切换与迁移。
+    base path 为 /api/v1。受保护端点需在请求中携带有效会话（Cookie 或 Authorization）。
+  version: 0.2.0
+
+servers:
+  - url: /api/v1
+    description: API base path
+
+paths:
+  # ── 认证 ─────────────────────────────────────────────────────────
+  /auth/login:
+    post:
+      summary: 登录
+      description: 校验账号密码，成功则创建会话并返回会话标识；失败则返回错误，连续失败将触发限流。
+      operationId: postAuthLogin
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, password]
+              properties:
+                username: { type: string }
+                password: { type: string, format: password }
+      responses:
+        '200':
+          description: 登录成功；会话通过 Set-Cookie 或 body 返回（实现二选一），不返回密码或密码哈希。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginSuccessPayload'
+        '401':
+          description: 凭证错误或账号被限流
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '429':
+          description: 登录尝试过于频繁（限流）
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+
+  /auth/logout:
+    post:
+      summary: 登出
+      description: 使当前会话失效；需已认证。
+      operationId: postAuthLogout
+      tags: [Auth]
+      security: [{ session: [] }]
+      responses:
+        '200':
+          description: 已登出
+        '401':
+          description: 未登录或会话已过期
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+
+  /auth/me:
+    get:
+      summary: 当前用户信息
+      description: 返回当前会话对应用户的简要信息（不含密码）；用于前端判断登录态与展示。
+      operationId: getAuthMe
+      tags: [Auth]
+      security: [{ session: [] }]
+      responses:
+        '200':
+          description: 已登录，返回用户信息
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MePayload'
+        '401':
+          description: 未登录或会话已过期
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+
+  # ── 环境 ─────────────────────────────────────────────────────────
+  /environments:
+    get:
+      summary: 环境列表
+      description: 分页返回环境列表；可选过滤、排序。
+      operationId: getEnvironments
+      tags: [Environments]
+      security: [{ session: [] }]
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1, default: 1 }
+        - name: page_size
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvironmentListPayload'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+    post:
+      summary: 创建环境
+      description: 名称全局唯一，重名返回 409。
+      operationId: postEnvironments
+      tags: [Environments]
+      security: [{ session: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EnvironmentInput' }
+      responses:
+        '201':
+          description: 创建成功
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EnvironmentPayload' }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          description: 环境名称已存在
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+
+  /environments/{id}:
+    get:
+      summary: 环境详情
+      operationId: getEnvironmentById
+      tags: [Environments]
+      security: [{ session: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EnvironmentPayload' }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    put:
+      summary: 更新环境
+      description: 名称不可与其它环境重名。
+      operationId: putEnvironment
+      tags: [Environments]
+      security: [{ session: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EnvironmentInput' }
+      responses:
+        '200':
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EnvironmentPayload' }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: 环境名称与已有环境重名
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+
+    delete:
+      summary: 删除环境
+      description: 硬删除；删除环境时级联删除其下全部连接（见 spec 边界情况与 data-model.md）。
+      operationId: deleteEnvironment
+      tags: [Environments]
+      security: [{ session: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '204':
+          description: 已删除
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  # ── 连接 ─────────────────────────────────────────────────────────
+  /connections:
+    get:
+      summary: 连接列表
+      description: 可按 environment_id 过滤；分页。
+      operationId: getConnections
+      tags: [Connections]
+      security: [{ session: [] }]
+      parameters:
+        - name: environment_id
+          in: query
+          schema: { type: string }
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1, default: 1 }
+        - name: page_size
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConnectionListPayload'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+    post:
+      summary: 创建连接
+      description: 密码以安全方式存储，响应与列表中不返回明文密码。
+      operationId: postConnections
+      tags: [Connections]
+      security: [{ session: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ConnectionInput' }
+      responses:
+        '201':
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ConnectionPayload' }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: 指定 environment_id 不存在
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+
+  /connections/{id}:
+    get:
+      summary: 连接详情
+      description: 不返回明文密码；可返回占位或“已设置”标识。
+      operationId: getConnectionById
+      tags: [Connections]
+      security: [{ session: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ConnectionPayload' }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    put:
+      summary: 更新连接
+      description: 未传密码字段时保留原凭证。
+      operationId: putConnection
+      tags: [Connections]
+      security: [{ session: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ConnectionInput' }
+      responses:
+        '200':
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ConnectionPayload' }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    delete:
+      summary: 删除连接
+      operationId: deleteConnection
+      tags: [Connections]
+      security: [{ session: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '204':
+          description: 已删除
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /connections/{id}/test:
+    post:
+      summary: 测试连接
+      description: 使用当前存储的或请求体中的连接信息尝试连通；返回成功或失败及可理解的错误说明，不暴露敏感信息。超时建议 10 秒。
+      operationId: postConnectionTest
+      tags: [Connections]
+      security: [{ session: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              description: 可选；若提供则用请求体中的连接信息测试（如表单未保存时），否则用已保存的连接信息。
+              properties:
+                driver: { type: string }
+                host: { type: string }
+                port: { type: integer }
+                username: { type: string }
+                password: { type: string, format: password }
+                database: { type: string }
+      responses:
+        '200':
+          description: 测试成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      ok: { type: boolean, example: true }
+                      message: { type: string }
+        '400':
+          description: 必填项缺失或参数无效
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          description: 连接失败（如超时、认证失败、网络错误）；message 为可理解说明，不包含明文密码
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+
+  # ── 配置库（运维/设置）────────────────────────────────────────────
+  /config-store/switch:
+    post:
+      summary: 切换配置存储并可选迁移
+      description: |
+        将当前配置存储切换到目标后端。请求体指定目标类型与连接信息，以及是否迁移数据。
+        若迁移，则将当前库中环境与连接等迁移到目标，合并策略为“保留目标端与迁移数据并可区分来源”。
+      operationId: postConfigStoreSwitch
+      tags: [ConfigStore]
+      security: [{ session: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [driver, migrate]
+              properties:
+                driver: { type: string, enum: [sqlite, mysql, postgres, sqlserver, oracle] }
+                dsn_or_path: { type: string, description: 连接串或 SQLite 路径 }
+                migrate: { type: boolean, description: 是否将当前数据迁移到目标 }
+      responses:
+        '200':
+          description: 切换成功（可能需重启生效，由实现约定）
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      switched: { type: boolean }
+                      migrated: { type: boolean }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          description: 迁移或切换失败
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+
+components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: session_id
+      description: 或通过 Authorization header 传递会话 token，由实现约定
+
+  responses:
+    Unauthorized:
+      description: 未登录或会话已过期
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+    BadRequest:
+      description: 请求参数错误
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+    NotFound:
+      description: 资源不存在
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+
+  schemas:
+    LoginSuccessPayload:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            user: { $ref: '#/components/schemas/UserInfo' }
+            expires_at: { type: string, format: date-time }
+    MePayload:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/UserInfo'
+    UserInfo:
+      type: object
+      properties:
+        id: { type: string }
+        username: { type: string }
+        role: { type: string }
+
+    EnvironmentInput:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string }
+    EnvironmentPayload:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    EnvironmentListPayload:
+      type: object
+      properties:
+        data:
+          type: array
+          items: { $ref: '#/components/schemas/EnvironmentPayload' }
+        total: { type: integer }
+
+    ConnectionInput:
+      type: object
+      required: [environment_id, name, driver, host, port, username, password]
+      properties:
+        environment_id: { type: string }
+        name: { type: string }
+        driver: { type: string, enum: [mysql, postgres, sqlserver, oracle] }
+        host: { type: string }
+        port: { type: integer, minimum: 1, maximum: 65535 }
+        username: { type: string }
+        password: { type: string, format: password }
+        database: { type: string }
+    ConnectionPayload:
+      type: object
+      properties:
+        id: { type: string }
+        environment_id: { type: string }
+        name: { type: string }
+        driver: { type: string }
+        host: { type: string }
+        port: { type: integer }
+        username: { type: string }
+        password_set: { type: boolean, description: 是否已设置密码，不返回明文 }
+        database: { type: string }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    ConnectionListPayload:
+      type: object
+      properties:
+        data:
+          type: array
+          items: { $ref: '#/components/schemas/ConnectionPayload' }
+        total: { type: integer }
+
+    ErrorResponse:
+      type: object
+      required: [code, message]
+      properties:
+        code: { type: string }
+        message: { type: string }

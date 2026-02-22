@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LoomiDBX · 视觉原型</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg:       #0e1117;
+    --bg2:      #161b25;
+    --bg3:      #1e2636;
+    --border:   #263145;
+    --accent:   #3b82f6;
+    --accent2:  #22d3ee;
+    --text:     #e2e8f0;
+    --muted:    #64748b;
+    --success:  #22c55e;
+    --warn:     #f59e0b;
+    --error:    #ef4444;
+    --font-body: 'IBM Plex Sans', sans-serif;
+    --font-mono: 'IBM Plex Mono', monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* ---- PAGE HEADER ---- */
+  .page-header {
+    padding: 24px 32px 20px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg2);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .logo-mark {
+    width: 32px; height: 32px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-mono); font-size: 14px; font-weight: 600; color: #fff;
+    flex-shrink: 0;
+  }
+  .page-header-text h1 {
+    font-size: 17px; font-weight: 600; line-height: 1.2;
+  }
+  .page-header-text p {
+    font-size: 12px; color: var(--muted); margin: 0; line-height: 1.4;
+  }
+  .header-tag {
+    margin-left: auto;
+    font-size: 11px;
+    font-family: var(--font-mono);
+    color: var(--muted);
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    padding: 3px 10px;
+    border-radius: 20px;
+  }
+
+  /* ---- TABS ---- */
+  .tab-bar {
+    display: flex;
+    gap: 4px;
+    padding: 14px 32px 0;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg2);
+    flex-wrap: wrap;
+  }
+  .tab {
+    padding: 7px 16px;
+    border-radius: 6px 6px 0 0;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--muted);
+    border: 1px solid transparent;
+    border-bottom: none;
+    background: transparent;
+    transition: all .15s;
+    font-family: var(--font-body);
+    white-space: nowrap;
+  }
+  .tab:hover { color: var(--text); background: var(--bg3); }
+  .tab.active {
+    color: var(--accent2);
+    background: var(--bg);
+    border-color: var(--border);
+    border-bottom-color: var(--bg);
+  }
+
+  .panel { display: none; padding: 28px 32px; }
+  .panel.active { display: block; }
+
+  /* ---- SECTION ---- */
+  .section-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .12em;
+    color: var(--muted);
+    font-weight: 600;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  h3 { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+  p  { color: var(--muted); line-height: 1.7; margin-bottom: 10px; font-size: 13px; }
+
+  /* ---- BADGE ---- */
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    vertical-align: middle;
+  }
+  .badge-blue   { background: #1e3a5f; color: var(--accent2); }
+  .badge-green  { background: #14532d; color: #4ade80; }
+  .badge-yellow { background: #451a03; color: #fbbf24; }
+  .badge-red    { background: #450a0a; color: #f87171; }
+  .badge-gray   { background: var(--bg3); color: var(--muted); }
+  .badge-purple { background: #2e1065; color: #c4b5fd; }
+
+  /* ---- SHELL MOCKUP ---- */
+  .shell-mock {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    display: flex;
+    background: var(--bg3);
+  }
+  .shell-sidebar {
+    width: 216px;
+    flex-shrink: 0;
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+  }
+  .shell-logo {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .logo-mark-sm {
+    width: 26px; height: 26px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-mono); font-size: 11px; font-weight: 600; color: #fff;
+  }
+  .logo-text { font-weight: 600; font-size: 13px; letter-spacing: .02em; }
+
+  .nav-group { padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .nav-group:last-child { border-bottom: none; }
+  .nav-group-label {
+    padding: 0 14px 5px;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .nav-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 6px 14px;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 12.5px;
+    border-left: 2px solid transparent;
+    transition: all .12s;
+  }
+  .nav-item:hover { color: var(--text); background: rgba(255,255,255,.04); }
+  .nav-item.active { color: var(--accent2); background: rgba(34,211,238,.06); border-left-color: var(--accent2); }
+  .nav-icon { width: 15px; font-size: 13px; text-align: center; opacity: .8; }
+
+  .shell-topbar {
+    height: 42px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 18px;
+    gap: 8px;
+    background: var(--bg2);
+    flex-shrink: 0;
+  }
+  .breadcrumb { color: var(--muted); font-size: 12px; }
+  .breadcrumb span { color: var(--text); }
+  .topbar-search {
+    margin-left: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 11px;
+    color: var(--muted);
+    width: 160px;
+  }
+
+  .shell-main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  .shell-content {
+    flex: 1;
+    padding: 16px 18px;
+    overflow-y: auto;
+  }
+
+  .mock-table-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+  }
+  .mock-table-row.header { padding: 4px 0 7px; }
+  .mock-table-row:last-child { border-bottom: none; }
+  .mock-cell { flex: 1; color: var(--text); }
+  .mock-cell.muted { color: var(--muted); font-size: 11.5px; }
+  .mock-cell.sm { flex: 0.5; }
+  .mock-cell.xs { flex: 0.35; }
+  .mock-cell.lg { flex: 1.4; }
+  .mock-cell.th { color: var(--muted); font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; font-weight: 500; }
+  .mock-actions { display: flex; gap: 5px; flex-shrink: 0; }
+  .mock-btn {
+    padding: 3px 9px;
+    border-radius: 4px;
+    font-size: 11px;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--bg3);
+    color: var(--muted);
+    font-family: var(--font-body);
+    transition: all .1s;
+    white-space: nowrap;
+  }
+  .mock-btn:hover { color: var(--text); border-color: var(--muted); }
+  .mock-btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .mock-btn.primary:hover { background: #2563eb; }
+  .mock-btn.danger  { border-color: #7f1d1d; color: #f87171; }
+
+  .status-dot {
+    width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0;
+  }
+  .dot-green  { background: var(--success); box-shadow: 0 0 5px var(--success); }
+  .dot-red    { background: var(--error); }
+  .dot-yellow { background: var(--warn); }
+  .dot-gray   { background: var(--muted); }
+
+  /* ---- LOGIN MOCKUP ---- */
+  .login-scene {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    position: relative;
+    overflow: hidden;
+  }
+  .login-scene::before {
+    content: '';
+    position: absolute;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(59,130,246,.08) 0%, transparent 70%);
+    top: -100px; left: 50%;
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+  .login-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px 32px;
+    width: 300px;
+    position: relative;
+    z-index: 1;
+    box-shadow: 0 20px 60px rgba(0,0,0,.4);
+  }
+  .login-card h3 { font-size: 17px; margin-bottom: 2px; }
+  .mock-field { margin-bottom: 12px; }
+  .mock-field label {
+    display: block;
+    font-size: 10.5px;
+    color: var(--muted);
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    font-weight: 500;
+  }
+  .mock-input {
+    width: 100%;
+    height: 33px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    font-size: 12px;
+    color: var(--muted);
+    font-family: var(--font-body);
+  }
+  .mock-submit {
+    width: 100%;
+    height: 34px;
+    background: var(--accent);
+    border: none;
+    border-radius: 6px;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 4px;
+    font-family: var(--font-body);
+    transition: background .15s;
+  }
+  .mock-submit:hover { background: #2563eb; }
+
+  /* ---- DIALOG MOCKUP ---- */
+  .dialog-scene {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px;
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+  .dialog-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    flex: 1;
+    min-width: 280px;
+  }
+  .dialog-head {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .dialog-head h3 { margin: 0; font-size: 13.5px; }
+  .dialog-body { padding: 16px; }
+  .dialog-footer {
+    padding: 10px 16px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg3);
+  }
+  .field-grid {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .field-grid.cols2 { grid-template-columns: 1fr 1fr; }
+  .field-row { }
+  .field-label {
+    font-size: 10px;
+    color: var(--muted);
+    margin-bottom: 3px;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    font-weight: 500;
+  }
+
+  /* ---- ANNOTATION ---- */
+  .annotation {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    padding: 10px 14px;
+    background: rgba(34,211,238,.04);
+    border: 1px solid rgba(34,211,238,.12);
+    border-radius: 6px;
+    margin-top: 12px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .annotation .icon { flex-shrink: 0; }
+
+  /* ---- ENV PAGE ---- */
+  .env-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+  }
+  .env-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .env-card:hover { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .env-card.active { border-color: var(--accent2); box-shadow: 0 0 0 1px var(--accent2); }
+  .env-card-name { font-weight: 600; font-size: 13px; margin-bottom: 4px; }
+  .env-card-meta { font-size: 11px; color: var(--muted); }
+  .env-card-actions { display: flex; gap: 6px; margin-top: 12px; }
+
+  /* scroll */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: var(--bg2); }
+  ::-webkit-scrollbar-thumb { background: var(--bg3); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- PAGE HEADER -->
+<div class="page-header">
+  <div class="logo-mark">L</div>
+  <div class="page-header-text">
+    <h1>LoomiDBX · 视觉原型</h1>
+    <p>Phase 1 · 登录页 / 主壳 / 环境管理 / 连接管理 &amp; 表单弹窗</p>
+  </div>
+  <span class="header-tag">Stage 1 · Skeleton</span>
+</div>
+
+<!-- TAB BAR -->
+<div class="tab-bar">
+  <button class="tab active"  onclick="show('connections')">连接列表</button>
+  <button class="tab"         onclick="show('environments')">环境管理</button>
+  <button class="tab"         onclick="show('login')">登录页</button>
+  <button class="tab"         onclick="show('conn-dialog')">新建连接弹窗</button>
+  <button class="tab"         onclick="show('env-dialog')">新建环境弹窗</button>
+</div>
+
+<!-- ============================================================ CONNECTIONS -->
+<div class="panel active" id="panel-connections">
+  <div class="section-label">主壳 · Connections 列表页</div>
+
+  <div class="shell-mock" style="height: 480px;">
+    <div class="shell-sidebar">
+      <div class="shell-logo">
+        <div class="logo-mark-sm">L</div>
+        <span class="logo-text">LoomiDBX</span>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-label">Infrastructure</div>
+        <div class="nav-item">
+          <span class="nav-icon">⊞</span> Environments
+        </div>
+        <div class="nav-item active">
+          <span class="nav-icon">◫</span> Connections
+        </div>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-label">Data Studio</div>
+        <div class="nav-item" style="opacity:.35">
+          <span class="nav-icon">⋈</span> Schema
+        </div>
+        <div class="nav-item" style="opacity:.35">
+          <span class="nav-icon">⚡</span> Generation
+        </div>
+        <div class="nav-item" style="opacity:.35">
+          <span class="nav-icon">❒</span> Templates
+        </div>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-label">Operations</div>
+        <div class="nav-item" style="opacity:.35">
+          <span class="nav-icon">▷</span> Tasks
+        </div>
+        <div class="nav-item" style="opacity:.35">
+          <span class="nav-icon">☰</span> Audit
+        </div>
+      </div>
+
+      <div class="nav-group" style="margin-top:auto">
+        <div class="nav-group-label">Administration</div>
+        <div class="nav-item" style="opacity:.35">
+          <span class="nav-icon">👤</span> Users
+        </div>
+        <div class="nav-item" style="opacity:.35">
+          <span class="nav-icon">⚙</span> Settings
+        </div>
+      </div>
+    </div>
+
+    <div class="shell-main">
+      <div class="shell-topbar">
+        <span class="breadcrumb">Infrastructure › <span>Connections</span></span>
+        <div class="topbar-search">
+          <span style="opacity:.5">⌕</span> Filter connections…
+        </div>
+        <div style="flex:1"></div>
+        <div style="font-size:11px;color:var(--muted);margin-right:8px">admin</div>
+        <div style="width:26px;height:26px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0">A</div>
+      </div>
+
+      <div class="shell-content">
+        <!-- Page title row -->
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+          <div style="flex:1">
+            <div style="font-weight:600;font-size:15px">Connections</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:1px">3 total · 1 active</div>
+          </div>
+          <div class="mock-btn primary" style="font-size:12px;padding:5px 14px">+ New Connection</div>
+        </div>
+
+        <!-- Table -->
+        <div class="mock-table-row header">
+          <div class="mock-cell xs th"></div>
+          <div class="mock-cell lg th">Name</div>
+          <div class="mock-cell th">Host</div>
+          <div class="mock-cell sm th">Type</div>
+          <div class="mock-cell sm th">Environment</div>
+          <div class="mock-cell sm th">Status</div>
+          <div style="width:120px;font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:500;">Actions</div>
+        </div>
+
+        <div class="mock-table-row">
+          <div class="mock-cell xs"><div class="status-dot dot-green" style="margin:0 auto"></div></div>
+          <div class="mock-cell lg" style="font-weight:500">prod-mysql-01</div>
+          <div class="mock-cell muted">db.internal:3306</div>
+          <div class="mock-cell"><span class="badge badge-blue">MySQL</span></div>
+          <div class="mock-cell"><span class="badge badge-green">prod</span></div>
+          <div class="mock-cell"><span class="badge badge-green">OK</span></div>
+          <div class="mock-actions">
+            <div class="mock-btn">Test</div>
+            <div class="mock-btn">Edit</div>
+            <div class="mock-btn danger">Del</div>
+          </div>
+        </div>
+
+        <div class="mock-table-row">
+          <div class="mock-cell xs"><div class="status-dot dot-yellow" style="margin:0 auto"></div></div>
+          <div class="mock-cell lg" style="font-weight:500">dev-postgres</div>
+          <div class="mock-cell muted">localhost:5432</div>
+          <div class="mock-cell"><span class="badge badge-purple">PG</span></div>
+          <div class="mock-cell"><span class="badge badge-blue">dev</span></div>
+          <div class="mock-cell"><span class="badge badge-yellow">Untested</span></div>
+          <div class="mock-actions">
+            <div class="mock-btn">Test</div>
+            <div class="mock-btn">Edit</div>
+            <div class="mock-btn danger">Del</div>
+          </div>
+        </div>
+
+        <div class="mock-table-row">
+          <div class="mock-cell xs"><div class="status-dot dot-red" style="margin:0 auto"></div></div>
+          <div class="mock-cell lg" style="font-weight:500">staging-sqlserver</div>
+          <div class="mock-cell muted">192.168.1.55:1433</div>
+          <div class="mock-cell"><span class="badge badge-yellow">MSSQL</span></div>
+          <div class="mock-cell"><span class="badge badge-gray">staging</span></div>
+          <div class="mock-cell"><span class="badge badge-red">Failed</span></div>
+          <div class="mock-actions">
+            <div class="mock-btn">Test</div>
+            <div class="mock-btn">Edit</div>
+            <div class="mock-btn danger">Del</div>
+          </div>
+        </div>
+
+        <!-- Pagination hint -->
+        <div style="display:flex;align-items:center;justify-content:flex-end;padding-top:12px;gap:6px;font-size:11px;color:var(--muted)">
+          <span>1–3 of 3</span>
+          <div class="mock-btn" style="padding:2px 7px;opacity:.4">‹</div>
+          <div class="mock-btn" style="padding:2px 7px;opacity:.4">›</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="annotation">
+    <span class="icon">ℹ</span>
+    <div>Data Studio 与 Operations 分组项以低透明度展示「占位导航」——当前阶段不可点击，后续阶段实现后解除即可，无需改壳结构。</div>
+  </div>
+</div>
+
+<!-- ============================================================ ENVIRONMENTS -->
+<div class="panel" id="panel-environments">
+  <div class="section-label">主壳 · Environments 列表页</div>
+
+  <div class="shell-mock" style="height: 420px;">
+    <div class="shell-sidebar">
+      <div class="shell-logo">
+        <div class="logo-mark-sm">L</div>
+        <span class="logo-text">LoomiDBX</span>
+      </div>
+      <div class="nav-group">
+        <div class="nav-group-label">Infrastructure</div>
+        <div class="nav-item active">
+          <span class="nav-icon">⊞</span> Environments
+        </div>
+        <div class="nav-item">
+          <span class="nav-icon">◫</span> Connections
+        </div>
+      </div>
+      <div class="nav-group">
+        <div class="nav-group-label">Data Studio</div>
+        <div class="nav-item" style="opacity:.35"><span class="nav-icon">⋈</span> Schema</div>
+        <div class="nav-item" style="opacity:.35"><span class="nav-icon">⚡</span> Generation</div>
+        <div class="nav-item" style="opacity:.35"><span class="nav-icon">❒</span> Templates</div>
+      </div>
+      <div class="nav-group">
+        <div class="nav-group-label">Operations</div>
+        <div class="nav-item" style="opacity:.35"><span class="nav-icon">▷</span> Tasks</div>
+        <div class="nav-item" style="opacity:.35"><span class="nav-icon">☰</span> Audit</div>
+      </div>
+    </div>
+
+    <div class="shell-main">
+      <div class="shell-topbar">
+        <span class="breadcrumb">Infrastructure › <span>Environments</span></span>
+        <div style="flex:1"></div>
+        <div style="font-size:11px;color:var(--muted);margin-right:8px">admin</div>
+        <div style="width:26px;height:26px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700">A</div>
+      </div>
+
+      <div class="shell-content">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px">
+          <div style="flex:1">
+            <div style="font-weight:600;font-size:15px">Environments</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:1px">4 environments configured</div>
+          </div>
+          <div class="mock-btn primary" style="font-size:12px;padding:5px 14px">+ New Environment</div>
+        </div>
+
+        <!-- Card grid view for environments -->
+        <div class="env-grid">
+          <div class="env-card active">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px">
+              <div class="env-card-name">Production</div>
+              <span class="badge badge-green">prod</span>
+            </div>
+            <div class="env-card-meta">2 connections</div>
+            <div class="env-card-actions">
+              <div class="mock-btn" style="font-size:11px">Edit</div>
+              <div class="mock-btn danger" style="font-size:11px">Del</div>
+            </div>
+          </div>
+          <div class="env-card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px">
+              <div class="env-card-name">Development</div>
+              <span class="badge badge-blue">dev</span>
+            </div>
+            <div class="env-card-meta">1 connection</div>
+            <div class="env-card-actions">
+              <div class="mock-btn" style="font-size:11px">Edit</div>
+              <div class="mock-btn danger" style="font-size:11px">Del</div>
+            </div>
+          </div>
+          <div class="env-card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px">
+              <div class="env-card-name">Staging</div>
+              <span class="badge badge-gray">staging</span>
+            </div>
+            <div class="env-card-meta">1 connection</div>
+            <div class="env-card-actions">
+              <div class="mock-btn" style="font-size:11px">Edit</div>
+              <div class="mock-btn danger" style="font-size:11px">Del</div>
+            </div>
+          </div>
+          <div class="env-card" style="opacity:.5;border-style:dashed;cursor:default;display:flex;align-items:center;justify-content:center;min-height:100px;color:var(--muted);font-size:12px;gap:6px;">
+            <span>＋</span> Add environment
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="annotation">
+    <span class="icon">ℹ</span>
+    <div>Environments 采用卡片网格布局（而非表格），视觉上与 Connections 列表区分，同时体现"环境"是 Connections 的分组容器的语义关系。</div>
+  </div>
+</div>
+
+<!-- ============================================================ LOGIN -->
+<div class="panel" id="panel-login">
+  <div class="section-label">登录页 · AuthLayout（无侧边栏）</div>
+
+  <div class="login-scene" style="height: 400px; padding: 40px;">
+    <div class="login-card">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:22px">
+        <div class="logo-mark">L</div>
+        <div>
+          <h3 style="font-size:16px;margin:0">LoomiDBX</h3>
+          <p style="font-size:11px;margin:2px 0 0;color:var(--muted)">Sign in to continue</p>
+        </div>
+      </div>
+
+      <div class="mock-field">
+        <label>Username</label>
+        <div class="mock-input">admin</div>
+      </div>
+      <div class="mock-field">
+        <label>Password</label>
+        <div class="mock-input" style="letter-spacing:.25em;color:var(--text)">••••••••</div>
+      </div>
+
+      <button class="mock-submit">Sign In</button>
+
+      <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);font-size:11px;color:var(--muted);text-align:center;line-height:1.5">
+        Local deployment · Zero egress by default
+      </div>
+    </div>
+  </div>
+
+  <div class="annotation">
+    <span class="icon">ℹ</span>
+    <div>登录页使用 <code>AuthLayout</code>，不含侧边栏与顶栏。背景辐射渐变仅为视觉氛围，实现时用纯色 <code>bg-surface-ground</code> 即可，无需特殊处理。</div>
+  </div>
+</div>
+
+<!-- ============================================================ CONN DIALOG -->
+<div class="panel" id="panel-conn-dialog">
+  <div class="section-label">新建 / 编辑连接 · Dialog</div>
+
+  <div class="dialog-scene">
+    <!-- Dialog card -->
+    <div class="dialog-card" style="max-width:460px">
+      <div class="dialog-head">
+        <h3>New Connection</h3>
+        <span style="color:var(--muted);cursor:pointer;font-size:16px;line-height:1">✕</span>
+      </div>
+      <div class="dialog-body">
+        <div class="field-grid cols2">
+          <div class="field-row">
+            <div class="field-label">Name</div>
+            <div class="mock-input" style="height:32px">my-connection</div>
+          </div>
+          <div class="field-row">
+            <div class="field-label">DB Type</div>
+            <div class="mock-input" style="height:32px;justify-content:space-between">MySQL <span style="font-size:10px;opacity:.6">▾</span></div>
+          </div>
+          <div class="field-row">
+            <div class="field-label">Host</div>
+            <div class="mock-input" style="height:32px">localhost</div>
+          </div>
+          <div class="field-row">
+            <div class="field-label">Port</div>
+            <div class="mock-input" style="height:32px">3306</div>
+          </div>
+          <div class="field-row">
+            <div class="field-label">Database</div>
+            <div class="mock-input" style="height:32px">mydb</div>
+          </div>
+          <div class="field-row">
+            <div class="field-label">Environment</div>
+            <div class="mock-input" style="height:32px;justify-content:space-between">dev <span style="font-size:10px;opacity:.6">▾</span></div>
+          </div>
+          <div class="field-row">
+            <div class="field-label">Username</div>
+            <div class="mock-input" style="height:32px">root</div>
+          </div>
+          <div class="field-row">
+            <div class="field-label">Password</div>
+            <div class="mock-input" style="height:32px;letter-spacing:.2em;color:var(--text)">••••••••</div>
+          </div>
+        </div>
+      </div>
+      <div class="dialog-footer">
+        <div class="mock-btn" style="font-size:12px;padding:5px 12px">Test Connection</div>
+        <span class="badge badge-green" style="font-size:11px">✓ Connected</span>
+        <div style="flex:1"></div>
+        <div class="mock-btn" style="font-size:12px">Cancel</div>
+        <div class="mock-btn primary" style="font-size:12px">Save</div>
+      </div>
+    </div>
+
+    <!-- State annotations -->
+    <div style="flex:1;min-width:200px">
+      <h3 style="margin-bottom:12px;font-size:13px;color:var(--muted)">测试连接状态机</h3>
+
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--bg2);border:1px solid var(--border);border-radius:6px;font-size:12px">
+          <div class="status-dot dot-gray"></div>
+          <div style="flex:1">
+            <div style="font-weight:500">idle</div>
+            <div style="color:var(--muted);font-size:11px">Button "Test Connection" 可点击</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--bg2);border:1px solid var(--border);border-radius:6px;font-size:12px">
+          <div class="status-dot dot-yellow"></div>
+          <div style="flex:1">
+            <div style="font-weight:500">testing</div>
+            <div style="color:var(--muted);font-size:11px">Button loading + disabled</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--bg2);border:1px solid var(--border);border-radius:6px;font-size:12px">
+          <div class="status-dot dot-green"></div>
+          <div style="flex:1">
+            <div style="font-weight:500">success</div>
+            <div style="color:var(--muted);font-size:11px">Tag "Connected" + Save 可用</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--bg2);border:1px solid var(--border);border-radius:6px;font-size:12px">
+          <div class="status-dot dot-red"></div>
+          <div style="flex:1">
+            <div style="font-weight:500">failed</div>
+            <div style="color:var(--muted);font-size:11px">Tag "Failed" + Message 展示 error.code</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:12px;padding:10px 12px;background:rgba(239,68,68,.05);border:1px solid rgba(239,68,68,.15);border-radius:6px;font-size:11.5px;color:var(--muted);line-height:1.6">
+        ⚠ 修改任意表单字段后，testStatus 自动重置为 <code style="color:var(--text)">idle</code>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ ENV DIALOG -->
+<div class="panel" id="panel-env-dialog">
+  <div class="section-label">新建 / 编辑环境 · Dialog</div>
+
+  <div class="dialog-scene">
+    <div class="dialog-card" style="max-width:380px">
+      <div class="dialog-head">
+        <h3>New Environment</h3>
+        <span style="color:var(--muted);cursor:pointer;font-size:16px;line-height:1">✕</span>
+      </div>
+      <div class="dialog-body">
+        <div class="field-grid" style="gap:10px">
+          <div class="field-row">
+            <div class="field-label">Name</div>
+            <div class="mock-input" style="height:32px">production</div>
+          </div>
+          <div class="field-row">
+            <div class="field-label">Label / Tag</div>
+            <div class="mock-input" style="height:32px;justify-content:space-between">prod <span style="font-size:10px;opacity:.6">▾</span></div>
+          </div>
+          <div class="field-row">
+            <div class="field-label">Description <span style="color:var(--muted);font-weight:400;text-transform:none;letter-spacing:0">(optional)</span></div>
+            <div class="mock-input" style="height:56px;align-items:flex-start;padding-top:8px;color:var(--muted)">Production database environment</div>
+          </div>
+        </div>
+      </div>
+      <div class="dialog-footer">
+        <div style="flex:1"></div>
+        <div class="mock-btn" style="font-size:12px">Cancel</div>
+        <div class="mock-btn primary" style="font-size:12px">Save</div>
+      </div>
+    </div>
+
+    <div style="flex:1;min-width:200px">
+      <h3 style="margin-bottom:10px;font-size:13px;color:var(--muted)">表单弹窗通用约定</h3>
+      <div style="display:flex;flex-direction:column;gap:8px;font-size:12px;color:var(--muted);line-height:1.7">
+        <div>· 新建传 <code style="color:var(--text)">null</code>，编辑传已有对象，同一弹窗复用</div>
+        <div>· 字段校验 vee-validate + zod，字段级实时提示</div>
+        <div>· Save 按钮在提交期间显示 loading 并禁用</div>
+        <div>· 成功后关闭弹窗并触发 <code style="color:var(--text)">toast.success()</code></div>
+        <div>· API 错误通过 <code style="color:var(--text)">Message</code> 组件展示在弹窗内（不用 Toast）</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function show(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'))
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'))
+  document.getElementById('panel-' + name).classList.add('active')
+  event.currentTarget.classList.add('active')
+}
+</script>
+</body>
+</html>
