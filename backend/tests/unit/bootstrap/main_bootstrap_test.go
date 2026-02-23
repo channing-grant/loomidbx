@@ -51,7 +51,7 @@ func TestServerBootstrap_MinimumStartup(t *testing.T) {
 		t.Fatalf("expected bootstrap migration step to succeed: %v", err)
 	}
 
-	router := api.NewRouter(logger.New(cfg.Log.Level, cfg.Log.Format))
+	router := api.NewRouter(logger.New(cfg.Log.Level, cfg.Log.Format), nil, nil, nil, nil, 10, "", "", nil)
 	req := httptest.NewRequest(http.MethodGet, "/api/v1/health", nil)
 	rec := httptest.NewRecorder()
 	router.ServeHTTP(rec, req)

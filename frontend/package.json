@@ -12,12 +12,21 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "vue": "^3.5.22"
+    "@primeuix/themes": "^2.0.3",
+    "axios": "^1.13.5",
+    "pinia": "^3.0.4",
+    "primeicons": "^7.0.0",
+    "primevue": "^4.5.4",
+    "vue": "^3.5.22",
+    "vue-router": "^5.0.3"
   },
   "devDependencies": {
+    "@tailwindcss/vite": "^4.2.0",
+    "@types/node": "^25.3.0",
     "@vitejs/plugin-vue": "^6.0.1",
     "eslint": "^9.39.1",
     "jsdom": "^28.1.0",
+    "tailwindcss": "^4.2.0",
     "typescript": "^5.9.3",
     "vite": "^7.1.12",
     "vitest": "^3.2.4"

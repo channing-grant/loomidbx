@@ -9,8 +9,6 @@ import (
 	"path/filepath"
 	"testing"
 
-	_ "modernc.org/sqlite"
-
 	"loomidbx/backend/internal/dbstore"
 )
 

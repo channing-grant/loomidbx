@@ -158,12 +158,12 @@ func SafeKV(key string, value any) slog.Attr {
 //   - any: 可能已脱敏的值。
 //
 // 规则：
-//   - 如果 key 包含 "password"、"secret"、"token"、"credential"、"sql"、"result"、"value"，则脱敏。
+//   - 如果 key 包含 "password"、"secret"、"token"、"credential"、"sql"、"result"、"value"、"dsn"，则脱敏。
 //   - 否则返回原值。
 func sanitizeValue(key string, value any) any {
 	lowerKey := strings.ToLower(key)
 	sensitiveKeys := []string{
-		"password", "secret", "token", "credential", "sql", "result", "value",
+		"password", "secret", "token", "credential", "sql", "result", "value", "dsn",
 	}
 	for _, part := range sensitiveKeys {
 		if strings.Contains(lowerKey, part) {

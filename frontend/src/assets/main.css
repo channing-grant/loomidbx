@@ -1,0 +1,23 @@
+@import "tailwindcss";
+
+/* PrimeVue Dialog 基础样式修正 */
+.p-dialog {
+  @apply bg-white rounded-lg shadow-xl;
+}
+
+.p-dialog-header {
+  @apply bg-white px-4 py-3 border-b border-gray-200;
+}
+
+.p-dialog-content {
+  @apply bg-white px-4 pb-4 pt-2;
+}
+
+.p-dialog-footer {
+  @apply bg-white px-4 py-3 border-t border-gray-100 flex justify-end gap-2;
+}
+
+/* 遮罩层不透明，突出对话框 */
+.p-dialog-mask {
+  @apply bg-black/40;
+}

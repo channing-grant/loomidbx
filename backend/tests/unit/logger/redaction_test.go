@@ -23,3 +23,11 @@ func TestSafeKV_RedactsSQLContent(t *testing.T) {
 		t.Fatalf("expected redacted sql content, got %v", got)
 	}
 }
+
+// TestSafeKV_RedactsDSN 校验 dsn/dsn_or_path 等 key 被脱敏，避免泄露连接串（T043 安全加固）。
+func TestSafeKV_RedactsDSN(t *testing.T) {
+	attr := pkglogger.SafeKV("dsn_or_path", "file:secret.db")
+	if got := attr.Value.Any(); got != "[REDACTED]" {
+		t.Fatalf("expected redacted dsn, got %v", got)
+	}
+}

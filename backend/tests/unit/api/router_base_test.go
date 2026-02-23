@@ -16,7 +16,7 @@ import (
 
 // TestRouterBase_ApiV1Group 对应 T045：校验 /api/v1 分组生效且分组外路由被拒绝。
 func TestRouterBase_ApiV1Group(t *testing.T) {
-	router := internalapi.NewRouter(nil)
+	router := internalapi.NewRouter(nil, nil, nil, nil, nil, 10, "", "", nil)
 
 	healthReq := httptest.NewRequest(http.MethodGet, "/api/v1/health", nil)
 	healthRec := httptest.NewRecorder()
@@ -36,7 +36,7 @@ func TestRouterBase_ApiV1Group(t *testing.T) {
 // TestAPI_ExposedErrorPaths_UseUnifiedErrcode 对应 SC-005：对外暴露的 API 错误响应中，统一错误码覆盖率达 100%。
 // 校验当前对外错误路径（NoRoute 404、panic 恢复 500）均返回 code + message 且 code 来自 errcode 包。
 func TestAPI_ExposedErrorPaths_UseUnifiedErrcode(t *testing.T) {
-	router := internalapi.NewRouter(nil)
+	router := internalapi.NewRouter(nil, nil, nil, nil, nil, 10, "", "", nil)
 
 	t.Run("NoRoute_404", func(t *testing.T) {
 		req := httptest.NewRequest(http.MethodGet, "/api/v1/nonexistent", nil)

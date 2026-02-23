@@ -1,6 +1,7 @@
 package errcode
 
 // messages 为错误码与人类可读文案的映射表。
+// messages 为错误码与 i18n key 的英文默认文案；i18n 可按 key 覆盖。
 var messages = map[string]string{
 	StartupPortInUse:       "Port already in use",
 	StartupConfigLoadFail:  "Failed to load config",
@@ -9,6 +10,19 @@ var messages = map[string]string{
 	APIBadRequest:          "Bad request",
 	APIInternal:            "Internal server error",
 	APINotImplement:        "Not implemented",
+
+	AuthInvalidCredentials: "Invalid username or password",
+	AuthRateLimitExceeded:  "Too many failed attempts; try again later",
+	AuthSessionExpired:     "Session expired or invalid",
+	AuthUnauthorized:       "Unauthorized",
+
+	EnvNameConflict: "Environment name already exists",
+	EnvNotFound:     "Environment not found",
+	ConnNotFound:    "Connection not found",
+	ConnTestFailed:  "Connection test failed",
+
+	ConfigStoreSwitchFailed:    "Config store switch failed",
+	ConfigStoreMigrationFailed: "Config store migration failed",
 }
 
 // Message 根据机器可读错误码返回人类可读文案。

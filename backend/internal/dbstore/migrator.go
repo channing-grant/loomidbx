@@ -1,3 +1,4 @@
+// Package dbstore 的 migrator 提供迁移执行与审计日志记录能力。
 package dbstore
 
 import (
@@ -5,13 +6,14 @@ import (
 	"database/sql"
 	"errors"
 	"log/slog"
-	"loomidbx/backend/internal/pkg/audit"
-	"loomidbx/backend/internal/pkg/errcode"
-	"loomidbx/backend/internal/pkg/logger"
 	"os"
 	"path/filepath"
 	"sort"
 	"strings"
+
+	"loomidbx/backend/internal/pkg/audit"
+	"loomidbx/backend/internal/pkg/errcode"
+	"loomidbx/backend/internal/pkg/logger"
 )
 
 // Migrator 封装迁移执行及对应审计日志。

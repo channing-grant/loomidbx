@@ -1,10 +1,11 @@
 package security
 
 import (
-	"loomidbx/backend/internal/pkg/config"
 	"net"
 	"net/url"
 	"strings"
+
+	"loomidbx/backend/internal/pkg/config"
 )
 
 // EgressPolicy 判断对目标主机是否允许出站连接。

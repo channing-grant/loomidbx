@@ -3,6 +3,7 @@ package middleware
 import (
 	"crypto/rand"
 	"encoding/hex"
+
 	"loomidbx/backend/internal/pkg/logger"
 
 	"github.com/gin-gonic/gin"

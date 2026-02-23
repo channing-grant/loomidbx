@@ -12,3 +12,9 @@ storage:
 
 security:
   allow_external_egress: false
+  # 会话过期（小时）、登录限流（次数/时间窗分钟）、连接测试超时（秒）；可被环境变量覆盖
+  session_expiry_hours: 8
+  rate_limit_max_attempts: 5
+  rate_limit_window_minutes: 5
+  connection_test_timeout_seconds: 10
+  # admin_initial_password: 仅在建库首次创建 admin 时使用；可选，默认 "admin"

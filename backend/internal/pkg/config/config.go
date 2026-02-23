@@ -2,13 +2,23 @@ package config
 
 import (
 	"context"
-	"loomidbx/backend/internal/pkg/audit"
-	"loomidbx/backend/internal/pkg/errcode"
 	"os"
 	"strconv"
 
+	"loomidbx/backend/internal/pkg/audit"
+	"loomidbx/backend/internal/pkg/errcode"
+
 	"gopkg.in/yaml.v3"
 )
+
+// SaveToPath 将配置写入 YAML 文件（用于配置库切换后持久化 storage 等）。
+func SaveToPath(path string, cfg Config) error {
+	raw, err := yaml.Marshal(&cfg)
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(path, raw, 0644)
+}
 
 // Config 为根运行时配置模型。
 type Config struct {
@@ -43,16 +53,56 @@ type LogConfig struct {
 	Format string `yaml:"format"`
 }
 
-// StorageConfig 存放存储连接配置。
+// StorageConfig 存放存储连接配置；支持通过环境变量/配置文件指定类型与连接串，切换后需重启生效。
 type StorageConfig struct {
-	// SQLitePath 为 SQLite 数据库文件路径。
+	// Driver 为存储驱动：sqlite（默认）、mysql、postgres 等；本阶段仅实现 sqlite。
+	Driver string `yaml:"driver"`
+
+	// DSNOrPath 为连接串或 SQLite 文件路径；与 driver 对应。
+	DSNOrPath string `yaml:"dsn_or_path"`
+
+	// SQLitePath 为 SQLite 数据库文件路径（兼容旧配置）；若 DSNOrPath 为空则使用此字段。
 	SQLitePath string `yaml:"sqlite_path"`
 }
 
-// SecurityConfig 存放零出网相关开关。
+// EffectiveStoragePath 返回当前驱动下用于打开存储的路径或 DSN（sqlite 为文件路径）。
+// 供启动时 OpenSQLite/OpenStore 使用；Driver 为空时视为 sqlite。
+func (s *StorageConfig) EffectiveStoragePath() string {
+	driver := s.Driver
+	if driver == "" {
+		driver = "sqlite"
+	}
+	if driver == "sqlite" {
+		if s.DSNOrPath != "" {
+			return s.DSNOrPath
+		}
+		if s.SQLitePath != "" {
+			return s.SQLitePath
+		}
+		return "data/loomidbx.db"
+	}
+	return s.DSNOrPath
+}
+
+// SecurityConfig 存放零出网、会话、限流等安全相关配置。
 type SecurityConfig struct {
 	// AllowExternalEgress 为 true 时允许出站访问外网。
 	AllowExternalEgress bool `yaml:"allow_external_egress"`
+
+	// SessionExpiryHours 会话过期时间（小时），默认 8。
+	SessionExpiryHours int `yaml:"session_expiry_hours"`
+
+	// RateLimitMaxAttempts 登录限流：同一账号允许的最大失败次数，默认 5。
+	RateLimitMaxAttempts int `yaml:"rate_limit_max_attempts"`
+
+	// RateLimitWindowMinutes 登录限流时间窗（分钟），默认 5。
+	RateLimitWindowMinutes int `yaml:"rate_limit_window_minutes"`
+
+	// ConnectionTestTimeoutSeconds 连接测试超时（秒），默认 10。
+	ConnectionTestTimeoutSeconds int `yaml:"connection_test_timeout_seconds"`
+
+	// AdminInitialPassword 内置管理员初始密码（仅在建库/首次创建 admin 时使用）；可被环境变量覆盖。
+	AdminInitialPassword string `yaml:"admin_initial_password"`
 }
 
 // Default 返回阶段 2 基线配置值。
@@ -70,10 +120,16 @@ func Default() Config {
 			Format: "json",
 		},
 		Storage: StorageConfig{
+			Driver:     "sqlite",
+			DSNOrPath:  "",
 			SQLitePath: "data/loomidbx.db",
 		},
 		Security: SecurityConfig{
-			AllowExternalEgress: false,
+			AllowExternalEgress:          false,
+			SessionExpiryHours:           8,
+			RateLimitMaxAttempts:         5,
+			RateLimitWindowMinutes:       5,
+			ConnectionTestTimeoutSeconds: 10,
 		},
 	}
 }
@@ -150,11 +206,40 @@ func applyEnvOverrides(cfg *Config) {
 		cfg.Log.Format = logFormat
 	}
 
+	if driver := os.Getenv("LOOMIDBX_STORAGE_DRIVER"); driver != "" {
+		cfg.Storage.Driver = driver
+	}
+	if dsn := os.Getenv("LOOMIDBX_DSN_OR_PATH"); dsn != "" {
+		cfg.Storage.DSNOrPath = dsn
+	}
 	if dbPath := os.Getenv("LOOMIDBX_SQLITE_PATH"); dbPath != "" {
 		cfg.Storage.SQLitePath = dbPath
 	}
 
 	if allow := os.Getenv("LOOMIDBX_ALLOW_EXTERNAL_EGRESS"); allow == "true" {
 		cfg.Security.AllowExternalEgress = true
+	}
+	if v := os.Getenv("LOOMIDBX_SESSION_EXPIRY_HOURS"); v != "" {
+		if n, err := strconv.Atoi(v); err == nil && n > 0 {
+			cfg.Security.SessionExpiryHours = n
+		}
+	}
+	if v := os.Getenv("LOOMIDBX_RATE_LIMIT_MAX_ATTEMPTS"); v != "" {
+		if n, err := strconv.Atoi(v); err == nil && n > 0 {
+			cfg.Security.RateLimitMaxAttempts = n
+		}
+	}
+	if v := os.Getenv("LOOMIDBX_RATE_LIMIT_WINDOW_MINUTES"); v != "" {
+		if n, err := strconv.Atoi(v); err == nil && n > 0 {
+			cfg.Security.RateLimitWindowMinutes = n
+		}
+	}
+	if v := os.Getenv("LOOMIDBX_CONNECTION_TEST_TIMEOUT_SECONDS"); v != "" {
+		if n, err := strconv.Atoi(v); err == nil && n > 0 {
+			cfg.Security.ConnectionTestTimeoutSeconds = n
+		}
+	}
+	if v := os.Getenv("LOOMIDBX_ADMIN_INITIAL_PASSWORD"); v != "" {
+		cfg.Security.AdminInitialPassword = v
 	}
 }

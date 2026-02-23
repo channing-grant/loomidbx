@@ -35,4 +35,46 @@ const (
 
 	// APINotImplement 表示接口或操作未实现。
 	APINotImplement = "API_NOT_IMPLEMENTED"
+
+	///////////////////////
+	// 认证与会话
+	///////////////////////
+
+	// AuthInvalidCredentials 表示用户名或密码错误。
+	AuthInvalidCredentials = "AUTH_INVALID_CREDENTIALS"
+
+	// AuthRateLimitExceeded 表示登录失败次数超限，需等待后重试。
+	AuthRateLimitExceeded = "AUTH_RATE_LIMIT_EXCEEDED"
+
+	// AuthSessionExpired 表示会话已过期或不存在。
+	AuthSessionExpired = "AUTH_SESSION_EXPIRED"
+
+	// AuthUnauthorized 表示未提供有效会话或令牌。
+	AuthUnauthorized = "AUTH_UNAUTHORIZED"
+
+	///////////////////////
+	// 环境与连接
+	///////////////////////
+
+	// EnvNameConflict 表示环境名称与已有环境重复。
+	EnvNameConflict = "ENV_NAME_CONFLICT"
+
+	// EnvNotFound 表示指定环境不存在。
+	EnvNotFound = "ENV_NOT_FOUND"
+
+	// ConnNotFound 表示指定连接不存在。
+	ConnNotFound = "CONN_NOT_FOUND"
+
+	// ConnTestFailed 表示连接测试失败（可理解信息，不暴露敏感数据）。
+	ConnTestFailed = "CONN_TEST_FAILED"
+
+	///////////////////////
+	// 配置库切换与迁移
+	///////////////////////
+
+	// ConfigStoreSwitchFailed 表示配置库切换失败。
+	ConfigStoreSwitchFailed = "CONFIG_STORE_SWITCH_FAILED"
+
+	// ConfigStoreMigrationFailed 表示配置库迁移失败。
+	ConfigStoreMigrationFailed = "CONFIG_STORE_MIGRATION_FAILED"
 )

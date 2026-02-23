@@ -13,7 +13,7 @@ import (
 )
 
 func TestHealthEndpoint_Returns200AndStatusOk(t *testing.T) {
-	router := api.NewRouter(nil)
+	router := api.NewRouter(nil, nil, nil, nil, nil, 10, "", "", nil)
 
 	req := httptest.NewRequest(http.MethodGet, "/api/v1/health", nil)
 	rec := httptest.NewRecorder()

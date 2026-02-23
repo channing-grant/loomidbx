@@ -1,8 +1,9 @@
 package response
 
 import (
-	"loomidbx/backend/internal/pkg/errcode"
 	"net/http"
+
+	"loomidbx/backend/internal/pkg/errcode"
 
 	"github.com/gin-gonic/gin"
 )

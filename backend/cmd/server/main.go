@@ -9,17 +9,21 @@ package main
 import (
 	"context"
 	"fmt"
-	"loomidbx/backend/internal/api"
-	"loomidbx/backend/internal/dbstore"
-	"loomidbx/backend/internal/pkg/audit"
-	"loomidbx/backend/internal/pkg/config"
-	"loomidbx/backend/internal/pkg/errcode"
-	"loomidbx/backend/internal/pkg/logger"
 	"net/http"
 	"os"
 	"os/signal"
 	"syscall"
 	"time"
+
+	"loomidbx/backend/internal/api"
+	"loomidbx/backend/internal/auth"
+	"loomidbx/backend/internal/connections"
+	"loomidbx/backend/internal/dbstore"
+	"loomidbx/backend/internal/environments"
+	"loomidbx/backend/internal/pkg/audit"
+	"loomidbx/backend/internal/pkg/config"
+	"loomidbx/backend/internal/pkg/errcode"
+	"loomidbx/backend/internal/pkg/logger"
 )
 
 func main() {
@@ -78,9 +82,10 @@ func main() {
 		Message: "service starting",
 	})
 
+	storagePath := cfg.Storage.EffectiveStoragePath()
 	// 创建并运行数据库迁移器：首次运行自动初始化配置库并应用迁移，重复执行幂等
 	migrator := dbstore.NewMigrator(logger.WithModule(appLogger, "dbstore"), auditRecorder)
-	if err := migrator.RunWithPath(ctx, cfg.Storage.SQLitePath, "migrations"); err != nil {
+	if err := migrator.RunWithPath(ctx, storagePath, "migrations"); err != nil {
 		// 迁移失败时记录失败事件并退出
 		_ = migrator.RecordFailure(ctx, err)
 		serverLogger.Error("migration failed",
@@ -89,8 +94,37 @@ func main() {
 		os.Exit(1)
 	}
 
-	// 创建 HTTP 路由并初始化 HTTP 服务器
-	router := api.NewRouter(logger.WithModule(appLogger, "api"))
+	// 打开配置库 Store，供会话解析与后续 API 使用
+	store, err := dbstore.OpenSQLite(storagePath)
+	if err != nil {
+		serverLogger.Error("failed to open dbstore",
+			logger.SafeKV("error_code", errcode.StorageInitFailed),
+			logger.SafeKV("error", err.Error()))
+		os.Exit(1)
+	}
+	defer store.Close()
+
+	// 创建或校验内置管理员用户（username=admin, role=admin）
+	if err := dbstore.EnsureBuiltinAdminWithLog(ctx, store, cfg, logger.WithModule(appLogger, "dbstore")); err != nil {
+		serverLogger.Error("failed to ensure built-in admin",
+			logger.SafeKV("error_code", errcode.StorageInitFailed),
+			logger.SafeKV("error", err.Error()))
+		os.Exit(1)
+	}
+
+	// 认证、环境、连接服务与 HTTP 路由
+	authSvc := auth.NewService(store, auditRecorder, cfg.Security)
+	envSvc := environments.NewService(store, auditRecorder)
+	connSvc := connections.NewService(store, auditRecorder, nil)
+	connTestTimeout := cfg.Security.ConnectionTestTimeoutSeconds
+	if connTestTimeout <= 0 {
+		connTestTimeout = 10
+	}
+	configPath := "configs/dev.yaml"
+	if p := os.Getenv("LOOMIDBX_CONFIG_PATH"); p != "" {
+		configPath = p
+	}
+	router := api.NewRouter(logger.WithModule(appLogger, "api"), store, authSvc, envSvc, connSvc, connTestTimeout, configPath, "migrations", auditRecorder)
 	addr := fmt.Sprintf("%s:%d", cfg.Server.Host, cfg.Server.Port)
 	srv := &http.Server{
 		Addr:    addr,
