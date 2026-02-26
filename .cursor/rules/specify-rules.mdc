@@ -25,6 +25,7 @@ tests/
 
 ## Active Technologies
 - Go 1.22+, Node 20+ (001-stage1-skeleton)
+- 后端 Go 1.22+ / 前端 TypeScript + Vue3 (Vite) + Gin (HTTP API)、Gorm + sqlx(存储/数据库访问)、go-i18n(多语言)、PrimeVue + TailwindCSS + Pinia + Axios(前端 UI 与状态管理) (003-schema-scan)
 
 ## Recent Changes
 - 001-stage1-skeleton: Added Go 1.22+, Node 20+

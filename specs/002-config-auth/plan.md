@@ -11,7 +11,7 @@
 
 ## 技术背景
 
-**Language/Version**: Go 1.22+（backend，与章程一致）、TypeScript + Vue 3（frontend）
+**语言/版本**: Go 1.22+（backend，与章程一致）、TypeScript + Vue 3（frontend）
 **主要依赖**: 后端 Gin、Gorm、go-i18n、sqlx、golang.org/x/crypto/bcrypt；前端 Vite、Vue 3、PrimeVue、TailwindCSS、Pinia、Axios
 **存储**: 配置库 SQLite3（默认），可切换 MySQL/PostgreSQL/SQL Server/Oracle；会话与安全审计落库
 **测试**: Go testing、前端 Vitest；本阶段交付须含新增/变更代码的单元测试

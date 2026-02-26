@@ -1,0 +1,670 @@
+openapi: 3.0.3
+info:
+  title: LoomiDBX Schema Scan API
+  version: "0.1.0"
+  description: |
+    Schema 扫描与浏览相关的后端 REST API 契约(草案)。
+    覆盖:
+      - 触发一次 Schema 扫描任务
+      - 查询扫描任务状态与结果
+      - 获取某个连接下的 Schema 快照(表/列/关系)
+      - 用户手动维护表关系(增删改)
+    所有 id 均为 ULID 字符串。
+servers:
+  - url: /api
+
+paths:
+  /schema/scan:
+    post:
+      summary: 触发一次 Schema 扫描
+      description: |
+        针对指定的数据源连接执行一次 Schema 扫描。
+        如果同一连接已有进行中的扫描任务, 可返回 409 并附带现有任务信息。
+      operationId: triggerSchemaScan
+      tags: [Schema]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                connectionId:
+                  type: string
+                  description: 已配置的数据源连接 ID
+                mode:
+                  type: string
+                  enum: [full, filtered]
+                  default: full
+                filter:
+                  type: object
+                  nullable: true
+                  description: 可选过滤条件(库/schema/表前缀等)
+                  properties:
+                    schemas:
+                      type: array
+                      items:
+                        type: string
+                    tablePrefix:
+                      type: string
+              required: [connectionId]
+      responses:
+        "202":
+          description: 已接受扫描任务
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SchemaScanJob"
+        "409":
+          description: 给定连接已有进行中的扫描任务
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/ErrorResponse"
+                  - type: object
+                    properties:
+                      existingJob:
+                        $ref: "#/components/schemas/SchemaScanJob"
+
+  /schema/scan/jobs:
+    get:
+      summary: 列出 Schema 扫描任务
+      description: 按连接或用户过滤 Schema 扫描任务列表, 主要用于调试/审计视图。
+      operationId: listSchemaScanJobs
+      tags: [Schema]
+      parameters:
+        - in: query
+          name: connectionId
+          schema:
+            type: string
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [pending, running, succeeded, failed, cancelled]
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 50
+        - in: query
+          name: offset
+          schema:
+            type: integer
+            default: 0
+      responses:
+        "200":
+          description: 任务列表
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/SchemaScanJob"
+                  total:
+                    type: integer
+
+  /schema/scan/jobs/{jobId}:
+    get:
+      summary: 获取单个扫描任务详情
+      operationId: getSchemaScanJob
+      tags: [Schema]
+      parameters:
+        - in: path
+          name: jobId
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: 扫描任务详情
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SchemaScanJob"
+        "404":
+          description: 未找到任务
+
+  /schema/snapshots:
+    get:
+      summary: 获取某连接的 Schema 概览
+      description: 返回每个连接当前最新的 Schema 快照概览, 供列表页使用。
+      operationId: listSchemaSnapshots
+      tags: [Schema]
+      parameters:
+        - in: query
+          name: connectionId
+          schema:
+            type: string
+          description: 可选, 指定连接 ID 时只返回该连接的快照
+      responses:
+        "200":
+          description: 快照概览列表
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/SchemaSnapshotOverview"
+
+  /schema/snapshots/{snapshotId}/tables:
+    get:
+      summary: 获取快照下的表列表
+      operationId: listTablesInSnapshot
+      tags: [Schema]
+      parameters:
+        - in: path
+          name: snapshotId
+          required: true
+          schema:
+            type: string
+        - in: query
+          name: search
+          schema:
+            type: string
+          description: 按表名模糊搜索
+        - in: query
+          name: schema
+          schema:
+            type: string
+          description: 过滤某个 schema/库
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 50
+            maximum: 200
+        - in: query
+          name: offset
+          schema:
+            type: integer
+            default: 0
+      responses:
+        "200":
+          description: 表列表
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/TableSummary"
+                  total:
+                    type: integer
+                  permissionLimited:
+                    type: boolean
+                    description: 本次结果是否因权限被裁剪(不返回无权限对象的名称或数量)
+
+  /schema/tables/{tableId}:
+    get:
+      summary: 获取单个表的详细信息
+      operationId: getTableDetail
+      tags: [Schema]
+      parameters:
+        - in: path
+          name: tableId
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: 表详情(列/约束/关系)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TableDetail"
+        "404":
+          description: 未找到表
+
+  /schema/relationships:
+    get:
+      summary: 按连接/快照获取表间关系
+      description: 返回自动识别与用户手动添加的关系, 一视同仁。
+      operationId: listRelationships
+      tags: [Schema]
+      parameters:
+        - in: query
+          name: snapshotId
+          schema:
+            type: string
+        - in: query
+          name: connectionId
+          schema:
+            type: string
+          description: 若未提供 snapshotId, 则使用该连接的最新快照
+      responses:
+        "200":
+          description: 关系列表
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Relationship"
+
+  /schema/graphs/er:
+    get:
+      summary: 获取某连接/快照的 ER 关系图
+      description: |
+        返回基于外键关系构建的 ER 图节点与边数据, 供前端 ER 图组件(如 v-network-graph)使用。
+        若未提供 snapshotId, 则基于给定连接的最新快照生成。
+      operationId: getErGraph
+      tags: [Schema]
+      parameters:
+        - in: query
+          name: snapshotId
+          schema:
+            type: string
+          description: 指定快照 ID 时基于该快照生成 ER 图
+        - in: query
+          name: connectionId
+          schema:
+            type: string
+          description: 若未提供 snapshotId, 使用该连接的最新快照
+      responses:
+        "200":
+          description: ER 图数据
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErGraph"
+        "404":
+          description: 找不到匹配的快照
+
+  /schema/relationships/manual:
+    post:
+      summary: 添加用户指定的表关系
+      operationId: createRelationship
+      tags: [Schema]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                snapshotId:
+                  type: string
+                  description: ULID
+                fromTableId:
+                  type: string
+                toTableId:
+                  type: string
+                fromColumns:
+                  type: array
+                  items:
+                    type: string
+                toColumns:
+                  type: array
+                  items:
+                    type: string
+              required: [snapshotId, fromTableId, toTableId, fromColumns, toColumns]
+      responses:
+        "201":
+          description: 已创建关系
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Relationship"
+        "400":
+          description: 参数无效
+        "404":
+          description: 快照或表不存在
+
+  /schema/relationships/{relationshipId}:
+    put:
+      summary: 更新用户指定的表关系
+      operationId: updateRelationship
+      tags: [Schema]
+      parameters:
+        - in: path
+          name: relationshipId
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                fromColumns:
+                  type: array
+                  items:
+                    type: string
+                toColumns:
+                  type: array
+                  items:
+                    type: string
+      responses:
+        "200":
+          description: 已更新(仅允许 source=user 的关系)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Relationship"
+        "403":
+          description: 不允许修改自动识别的关系
+        "404":
+          description: 关系不存在
+    delete:
+      summary: 删除用户指定的表关系
+      operationId: deleteRelationship
+      tags: [Schema]
+      parameters:
+        - in: path
+          name: relationshipId
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: 已删除(仅允许 source=user 的关系)
+        "403":
+          description: 不允许删除自动识别的关系
+        "404":
+          description: 关系不存在
+
+components:
+  schemas:
+    ErrorResponse:
+      type: object
+      description: 统一错误响应结构, 对齐 FR-006(包含 errorCode/message/hint), 可按 errorCode 进行机器解析
+      properties:
+        errorCode:
+          type: string
+        message:
+          type: string
+        hint:
+          type: string
+          nullable: true
+
+    SchemaScanJob:
+      type: object
+      properties:
+        id:
+          type: string
+          description: ULID
+        connectionId:
+          type: string
+        datasourceType:
+          type: string
+          enum: [mysql, postgres, sqlserver, oracle]
+        requestedBy:
+          type: string
+        requestedAt:
+          type: string
+          format: date-time
+        startedAt:
+          type: string
+          format: date-time
+          nullable: true
+        completedAt:
+          type: string
+          format: date-time
+          nullable: true
+        status:
+          type: string
+          enum: [pending, running, succeeded, failed, cancelled]
+        mode:
+          type: string
+          enum: [full, filtered]
+        filter:
+          type: object
+          nullable: true
+        tablesScanned:
+          type: integer
+        columnsScanned:
+          type: integer
+        errorCode:
+          type: string
+          nullable: true
+        errorMessage:
+          type: string
+          nullable: true
+        snapshotId:
+          type: string
+          description: ULID
+          nullable: true
+
+    SchemaSnapshotOverview:
+      type: object
+      properties:
+        snapshotId:
+          type: string
+          description: ULID
+        connectionId:
+          type: string
+        datasourceType:
+          type: string
+          enum: [mysql, postgres, sqlserver, oracle]
+        createdAt:
+          type: string
+          format: date-time
+        tablesCount:
+          type: integer
+        columnsCount:
+          type: integer
+        hasRelationships:
+          type: boolean
+
+    TableSummary:
+      type: object
+      properties:
+        id:
+          type: string
+          description: ULID
+        schemaName:
+          type: string
+          nullable: true
+        tableName:
+          type: string
+        rowEstimate:
+          type: integer
+          nullable: true
+
+    TableDetail:
+      type: object
+      properties:
+        id:
+          type: string
+          description: ULID
+        snapshotId:
+          type: string
+          description: ULID
+        schemaName:
+          type: string
+          nullable: true
+        tableName:
+          type: string
+        rowEstimate:
+          type: integer
+          nullable: true
+        columns:
+          type: array
+          items:
+            $ref: "#/components/schemas/Column"
+        compositeConstraints:
+          type: array
+          description: 仅多列主键/多列唯一约束
+          items:
+            $ref: "#/components/schemas/Constraint"
+        relationships:
+          type: array
+          description: 与本表相关的关系(含自动识别与用户手动添加)
+          items:
+            $ref: "#/components/schemas/Relationship"
+
+    Column:
+      type: object
+      properties:
+        id:
+          type: string
+          description: ULID
+        columnName:
+          type: string
+        ordinalPosition:
+          type: integer
+        dataType:
+          type: string
+        nativeType:
+          type: string
+        isNullable:
+          type: boolean
+        isPrimaryKey:
+          type: boolean
+        pkConstraintId:
+          type: string
+          description: ULID; null 表示单列主键, 非空表示多列主键中的一列
+          nullable: true
+        isUnique:
+          type: boolean
+        uniqueConstraintId:
+          type: string
+          description: ULID; null 表示单列唯一, 非空表示多列唯一中的一列, 可避免为判断单/多列而查 Constraint
+          nullable: true
+        isAutoIncrement:
+          type: boolean
+          description: 是否为自增列, 对数据生成有重要意义
+        defaultValue:
+          type: string
+          nullable: true
+        comment:
+          type: string
+          nullable: true
+
+    Constraint:
+      description: 仅多列主键、多列唯一约束
+      type: object
+      properties:
+        id:
+          type: string
+          description: ULID
+        name:
+          type: string
+          nullable: true
+        type:
+          type: string
+          enum:
+            - primary_key
+            - unique
+        columns:
+          type: array
+          items:
+            type: string
+          description: 列名有序列表
+
+    Relationship:
+      type: object
+      properties:
+        id:
+          type: string
+          description: ULID
+        snapshotId:
+          type: string
+          description: ULID
+        source:
+          type: string
+          enum:
+            - auto
+            - user
+          description: 自动识别(外键) 或 用户手动指定, 一视同仁
+        fromTableId:
+          type: string
+          description: ULID
+        toTableId:
+          type: string
+          description: ULID
+        fkConstraintId:
+          type: string
+          description: ULID, 仅 source=auto 时可能非空
+          nullable: true
+        fromColumns:
+          type: array
+          items:
+            type: string
+        toColumns:
+          type: array
+          items:
+            type: string
+        viaTableId:
+          type: string
+          description: ULID, 当关系通过中间表建模时可选记录该中间表
+          nullable: true
+
+    ErGraphNode:
+      description: ER 图中的表节点
+      type: object
+      properties:
+        tableId:
+          type: string
+          description: 表的 ULID
+        schemaName:
+          type: string
+          nullable: true
+        tableName:
+          type: string
+        rowEstimate:
+          type: integer
+          nullable: true
+        hasOutgoingRelationships:
+          type: boolean
+          description: 是否存在从该表指向其他表的关系
+        hasIncomingRelationships:
+          type: boolean
+          description: 是否存在其他表指向该表的关系
+
+    ErGraphEdge:
+      description: ER 图中的关系边(基于 Relationship 投影)
+      type: object
+      properties:
+        relationshipId:
+          type: string
+          description: 对应 Relationship 的 ULID
+        fromTableId:
+          type: string
+          description: 源表 ULID
+        toTableId:
+          type: string
+          description: 目标表 ULID
+        source:
+          type: string
+          enum:
+            - auto
+            - user
+          description: 关系来源(自动识别或用户手动指定)
+        viaTableId:
+          type: string
+          description: 若关系通过中间表建模, 此处为中间表 ULID, 否则为 null
+          nullable: true
+
+    ErGraph:
+      description: 单个快照对应的 ER 图(节点 + 边)
+      type: object
+      properties:
+        snapshotId:
+          type: string
+          description: ULID
+        connectionId:
+          type: string
+        nodes:
+          type: array
+          items:
+            $ref: "#/components/schemas/ErGraphNode"
+        edges:
+          type: array
+          items:
+            $ref: "#/components/schemas/ErGraphEdge"
+

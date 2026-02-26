@@ -178,10 +178,10 @@ parse_plan_data() {
     
     log_info "Parsing plan data from $plan_file"
     
-    NEW_LANG=$(extract_plan_field "Language/Version" "$plan_file")
-    NEW_FRAMEWORK=$(extract_plan_field "Primary Dependencies" "$plan_file")
-    NEW_DB=$(extract_plan_field "Storage" "$plan_file")
-    NEW_PROJECT_TYPE=$(extract_plan_field "Project Type" "$plan_file")
+    NEW_LANG=$(extract_plan_field "语言/版本" "$plan_file")
+    NEW_FRAMEWORK=$(extract_plan_field "主要依赖" "$plan_file")
+    NEW_DB=$(extract_plan_field "存储" "$plan_file")
+    NEW_PROJECT_TYPE=$(extract_plan_field "项目类型" "$plan_file")
     
     # Log what we found
     if [[ -n "$NEW_LANG" ]]; then
