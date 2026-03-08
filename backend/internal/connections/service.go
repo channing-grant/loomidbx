@@ -195,6 +195,19 @@ func (s *Service) Delete(ctx context.Context, id, requestID string, userID *stri
 	return nil
 }
 
+// TestConnectionDraft 使用请求体中的连接信息测试连通性（无需已保存连接）；ctx 应由调用方设置超时（如 10 秒）。
+// 用于新建连接前的预检。成功返回 (result, nil)；失败返回 (nil, error)。
+func (s *Service) TestConnectionDraft(ctx context.Context, in TestConnectionInput) (*TestConnectionResult, error) {
+	if in.Driver == "" || in.Host == "" || in.Port < 1 || in.Port > 65535 || in.Username == "" || in.Password == "" || in.Database == "" {
+		return nil, &TestConnectionError{Code: errcode.APIBadRequest, Message: "driver, host, port, username, password, database are required"}
+	}
+	if err := s.tester.Test(ctx, in.Driver, in.Host, in.Port, in.Username, in.Password, in.Database); err != nil {
+		code, msg := SanitizeConnectionError(err)
+		return nil, &TestConnectionError{Code: code, Message: msg}
+	}
+	return &TestConnectionResult{OK: true, Message: "Connected successfully"}, nil
+}
+
 // TestConnection 使用已存储连接或请求体中的连接信息测试连通性；ctx 应由调用方设置超时（如 10 秒）。
 // 成功返回 (result, nil)；失败返回 (nil, error)，error 为 ConnTestFailed 时 message 已脱敏。
 func (s *Service) TestConnection(ctx context.Context, id string, override *TestConnectionInput) (*TestConnectionResult, error) {

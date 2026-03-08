@@ -54,6 +54,13 @@ func TestErrorResponse_ErrcodeMapping(t *testing.T) {
 		errcode.APIBadRequest,
 		errcode.APIInternal,
 		errcode.APINotImplement,
+		errcode.SchemaConnectionFailed,
+		errcode.SchemaTimeout,
+		errcode.SchemaPermissionDenied,
+		errcode.SchemaUnsupportedDatasourceType,
+		errcode.SchemaSnapshotNotFound,
+		errcode.SchemaRelationshipNotFound,
+		errcode.SchemaRelationshipNotEditable,
 	}
 	for _, code := range codes {
 		msg := errcode.Message(code)

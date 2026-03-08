@@ -33,6 +33,9 @@ type Config struct {
 
 	// Security 控制出站策略开关。
 	Security SecurityConfig `yaml:"security"`
+
+	// Schema 控制 Schema 扫描与浏览相关的性能与分页配置。
+	Schema SchemaConfig `yaml:"schema"`
 }
 
 // ServerConfig 存放 HTTP 监听配置。
@@ -105,6 +108,63 @@ type SecurityConfig struct {
 	AdminInitialPassword string `yaml:"admin_initial_password"`
 }
 
+// SchemaConfig 存放 Schema 扫描与浏览模块的运行参数。
+type SchemaConfig struct {
+	// Scan 控制一次 Schema 扫描任务的最大持续时间等参数。
+	Scan SchemaScanConfig `yaml:"scan"`
+
+	// TableList 控制表列表等分页接口的默认与最大分页大小。
+	TableList SchemaTableListConfig `yaml:"tableList"`
+}
+
+// SchemaScanConfig 为扫描任务相关配置。
+type SchemaScanConfig struct {
+	// MaxDurationSeconds 为单次 Schema 扫描任务允许的最大持续时间（秒）。
+	// 计划要求默认 120，允许范围约束在 [30, 600]，超出范围时按边界值回退。
+	MaxDurationSeconds int `yaml:"maxDurationSeconds"`
+}
+
+// SchemaTableListConfig 为表列表等分页接口相关配置。
+type SchemaTableListConfig struct {
+	// DefaultLimit 为默认分页大小（如未显式传入 limit 时使用）。
+	// 计划要求默认 50，且不得超过 MaxLimit。
+	DefaultLimit int `yaml:"defaultLimit"`
+
+	// MaxLimit 为允许的最大分页大小上限。
+	// 计划要求默认 200，且不允许配置超过 200；超出范围时回退到边界值。
+	MaxLimit int `yaml:"maxLimit"`
+}
+
+// normalize 规范化 SchemaConfig 中的值，确保满足计划中描述的约束与默认值。
+func (s *SchemaConfig) normalize() {
+	// 扫描最大时长：默认 120，限制在 [30, 600]。
+	if s.Scan.MaxDurationSeconds <= 0 {
+		s.Scan.MaxDurationSeconds = 120
+	}
+	if s.Scan.MaxDurationSeconds < 30 {
+		s.Scan.MaxDurationSeconds = 30
+	}
+	if s.Scan.MaxDurationSeconds > 600 {
+		s.Scan.MaxDurationSeconds = 600
+	}
+
+	// 表列表最大分页大小：默认 200，限制在 (0, 200]，仅允许减小不允许超过 200。
+	if s.TableList.MaxLimit <= 0 {
+		s.TableList.MaxLimit = 200
+	}
+	if s.TableList.MaxLimit > 200 {
+		s.TableList.MaxLimit = 200
+	}
+
+	// 默认分页大小：默认 50，限制在 (0, MaxLimit]，超出时回退到就近边界值。
+	if s.TableList.DefaultLimit <= 0 {
+		s.TableList.DefaultLimit = 50
+	}
+	if s.TableList.DefaultLimit > s.TableList.MaxLimit {
+		s.TableList.DefaultLimit = s.TableList.MaxLimit
+	}
+}
+
 // Default 返回阶段 2 基线配置值。
 //
 // 输入：无。
@@ -131,6 +191,15 @@ func Default() Config {
 			RateLimitWindowMinutes:       5,
 			ConnectionTestTimeoutSeconds: 10,
 		},
+		Schema: SchemaConfig{
+			Scan: SchemaScanConfig{
+				MaxDurationSeconds: 120,
+			},
+			TableList: SchemaTableListConfig{
+				DefaultLimit: 50,
+				MaxLimit:     200,
+			},
+		},
 	}
 }
 
@@ -152,6 +221,8 @@ func Load(path string) (Config, error) {
 		return cfg, err
 	}
 	applyEnvOverrides(&cfg)
+	// 在应用环境变量覆盖后，对 Schema 模块相关配置做归一化校验，确保满足约束。
+	cfg.Schema.normalize()
 	return cfg, nil
 }
 
@@ -241,5 +312,24 @@ func applyEnvOverrides(cfg *Config) {
 	}
 	if v := os.Getenv("LOOMIDBX_ADMIN_INITIAL_PASSWORD"); v != "" {
 		cfg.Security.AdminInitialPassword = v
+	}
+
+	// Schema 扫描最大持续时间（秒）。
+	if v := os.Getenv("LOOMIDBX_SCHEMA_SCAN_MAX_DURATION_SECONDS"); v != "" {
+		if n, err := strconv.Atoi(v); err == nil {
+			cfg.Schema.Scan.MaxDurationSeconds = n
+		}
+	}
+	// 表列表默认分页大小。
+	if v := os.Getenv("LOOMIDBX_SCHEMA_TABLELIST_DEFAULT_LIMIT"); v != "" {
+		if n, err := strconv.Atoi(v); err == nil {
+			cfg.Schema.TableList.DefaultLimit = n
+		}
+	}
+	// 表列表最大分页大小。
+	if v := os.Getenv("LOOMIDBX_SCHEMA_TABLELIST_MAX_LIMIT"); v != "" {
+		if n, err := strconv.Atoi(v); err == nil {
+			cfg.Schema.TableList.MaxLimit = n
+		}
 	}
 }

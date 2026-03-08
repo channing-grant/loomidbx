@@ -13,10 +13,10 @@
 ## 2. 触发一次 Schema 扫描
 
 1. 在 LoomiDBX UI 中:  
-   - 进入「数据源连接」或后续将提供的「Schema 浏览器」入口;  
+   - 进入「数据源连接」或「Schema」入口(侧边栏 System → Schema);  
    - 选择某个已验证通过的连接;  
    - 点击「扫描 Schema」按钮(或等效入口)。  
-2. 前端会调用后端 API `POST /api/schema/scan`, 请求体示例:
+2. 前端会调用后端 API `POST /api/v1/schema/scan`, 请求体示例:
 
 ```json
 {
@@ -37,9 +37,9 @@
 ## 3. 浏览表/列结构与约束
 
 1. 在前端「Schema 浏览器」页面中:  
-   - 选择目标连接, 系统会通过 `GET /api/schema/snapshots?connectionId=...` 获取最新快照概览;  
-   - 根据返回的 `snapshotId`, 调用 `GET /api/schema/snapshots/{snapshotId}/tables` 拉取表列表(支持按 schema/表名搜索)。  
-2. 展开任意一张表时, 前端调用 `GET /api/schema/tables/{tableId}` 获取表详情, 包含:
+   - 选择目标连接, 系统会通过 `GET /api/v1/schema/snapshots?connectionId=...` 获取最新快照概览;  
+   - 根据返回的 `snapshotId`, 调用 `GET /api/v1/schema/snapshots/{snapshotId}/tables` 拉取表列表(支持按 schema/表名搜索)。  
+2. 展开任意一张表时, 前端调用 `GET /api/v1/schema/tables/{tableId}` 获取表详情, 包含:
    - 列名、数据类型(native + 归一化)、是否主键/唯一/非空/自增、默认值;  
    - 多列主键/多列唯一约束(若有);  
    - 与其它表的关系列表(作为源表或目标表), 含自动识别与用户手动添加的关系。  
@@ -55,11 +55,11 @@
    - 对疑似通过中间表连接 A 与 B 的结构(A↔中间表↔B)的情况, 明确标识并展示 A/B 与中间表之间的双向关系, 不要求在本阶段标注具体关系类型。  
    - 关系分为**自动识别**(来自数据库外键)与**用户手动指定**两种来源, 系统中一视同仁; 无外键时用户可手动添加关系。  
 2. 在全局关系视图中(如有):  
-   - 调用 `GET /api/schema/relationships?snapshotId=...` 获取整库关系列表;  
+   - 调用 `GET /api/v1/schema/relationships?snapshotId=...` 获取整库关系列表;  
    - 可按表名过滤或聚焦某个表周边的局部关系, 避免大图过度拥挤。  
 3. 用户维护手动关系:  
-   - `POST /api/schema/relationships/manual` 添加一条关系;  
-   - `PUT /api/schema/relationships/{relationshipId}` 更新、`DELETE` 删除(仅允许对 `source=user` 的关系操作)。
+   - `POST /api/v1/schema/relationships/manual` 添加一条关系;  
+   - `PUT /api/v1/schema/relationships/{relationshipId}` 更新、`DELETE` 删除(仅允许对 `source=user` 的关系操作)。
 
 当前阶段不强制实现完整 ER 图形化, 但 API 已返回足够支持后续图形视图的数据(节点 + 边)。
 
@@ -89,4 +89,24 @@
 - 在日常开发中, 推荐:
   - 先在本地或容器内启动一个小型数据库(如本地 MySQL/PostgreSQL), 通过 LoomiDBX 配置连接后做快速迭代;  
   - 使用自动化测试覆盖典型场景(有外键/无外键/空库/权限不足/连接失败等), 减少手工回归压力。
+
+## 8. 验证步骤（与成功标准对照）
+
+本小节用于端到端验证与章程合规核对, 对应 `spec.md` 中的成功标准 SC-001/SC-002/SC-004/SC-005。
+
+| 成功标准 | 验证步骤 | 预期结果 |
+|----------|----------|----------|
+| **SC-001** | 选择可用连接 → 触发扫描 → 等待完成 → 在 Schema 浏览页查看表/列 | 2 分钟内完成扫描并看到完整表/列结构(表数≤500、单表列数≤200) |
+| **SC-002** | 对 MySQL、PostgreSQL、SQL Server、Oracle 各连接分别执行扫描 | 四种数据库均能正确展示表、列、约束、关系, 与数据库客户端元数据一致 |
+| **SC-004** | 使用错误连接(如错误密码/端口)触发扫描 | 30 秒内返回明确错误提示(含 `errorCode`/`message`/`hint`), 无静默失败或长时间无响应 |
+| **SC-005** | 完整路径: 选择连接 → 扫描 → 查看表列表 → 展开单表列与约束 → 查看关系 | 无需编写 SQL 即可完成浏览, 表/列/关系与目标数据库一致 |
+
+**错误场景验证**:
+
+- 连接失败: 使用无效连接 ID 或错误连接信息 → 应得到 `CONNECTION_FAILED` 或类似错误码;
+- 未支持类型: 对 Hive/MongoDB 等暂不支持类型 → 应得到 `UNSUPPORTED_DATASOURCE_TYPE`;
+- 409 冲突: 同一连接已有进行中任务时再次触发扫描 → 应返回 409 并附带 `existingJob` 信息;
+- 空库/无外键: 扫描无表或无外键的库 → 应展示空列表或「未检测到关系」, 不报错。
+
+详细自动化与手动验证步骤见 [VERIFICATION.md](./VERIFICATION.md)。
 

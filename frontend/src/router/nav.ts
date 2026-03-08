@@ -26,6 +26,7 @@ export const navGroups: NavGroup[] = [
     label: "System",
     items: [
       { label: "Settings", to: "/settings", icon: "pi pi-cog" },
+      { label: "Schema", to: "/schema", icon: "pi pi-sitemap" },
     ],
   },
 ];

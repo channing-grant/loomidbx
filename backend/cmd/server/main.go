@@ -24,6 +24,7 @@ import (
 	"loomidbx/backend/internal/pkg/config"
 	"loomidbx/backend/internal/pkg/errcode"
 	"loomidbx/backend/internal/pkg/logger"
+	schemaSvc "loomidbx/backend/internal/services/schema"
 )
 
 func main() {
@@ -112,10 +113,14 @@ func main() {
 		os.Exit(1)
 	}
 
-	// 认证、环境、连接服务与 HTTP 路由
+	// 认证、环境、连接、Schema 服务与 HTTP 路由
 	authSvc := auth.NewService(store, auditRecorder, cfg.Security)
 	envSvc := environments.NewService(store, auditRecorder)
 	connSvc := connections.NewService(store, auditRecorder, nil)
+	schemaLogger := schemaSvc.NewLogger(appLogger, auditRecorder)
+	schemaService := schemaSvc.NewService(store, schemaLogger)
+	connectionResolver := schemaSvc.NewConnectionResolver(store)
+	schemaUsecase := schemaSvc.NewScanUsecase(connectionResolver, schemaService, schemaLogger, cfg.Schema.Scan.MaxDurationSeconds)
 	connTestTimeout := cfg.Security.ConnectionTestTimeoutSeconds
 	if connTestTimeout <= 0 {
 		connTestTimeout = 10
@@ -124,7 +129,19 @@ func main() {
 	if p := os.Getenv("LOOMIDBX_CONFIG_PATH"); p != "" {
 		configPath = p
 	}
-	router := api.NewRouter(logger.WithModule(appLogger, "api"), store, authSvc, envSvc, connSvc, connTestTimeout, configPath, "migrations", auditRecorder)
+	router := api.NewRouter(
+		logger.WithModule(appLogger, "api"),
+		store,
+		authSvc,
+		envSvc,
+		connSvc,
+		connTestTimeout,
+		configPath,
+		"migrations",
+		auditRecorder,
+		schemaUsecase,
+		schemaService,
+	)
 	addr := fmt.Sprintf("%s:%d", cfg.Server.Host, cfg.Server.Port)
 	srv := &http.Server{
 		Addr:    addr,

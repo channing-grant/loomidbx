@@ -215,3 +215,29 @@ export async function testConnection(
   }
   return { ok: true, message: "OK" };
 }
+
+/** POST /api/v1/connections/test-draft；新建连接前的测试，无需已保存连接 */
+export async function testConnectionDraft(
+  body: ConnectionTestBody
+): Promise<ConnectionTestResult> {
+  const res = await fetch(`${apiV1()}/connections/test-draft`, {
+    ...defaultFetchOpts,
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+  const json = (await res.json()) as {
+    data?: ConnectionTestResult;
+    code?: string;
+    message?: string;
+  };
+  if (!res.ok) {
+    throw {
+      code: json.code ?? "UNKNOWN",
+      message: json.message ?? "Connection test failed",
+    } as ApiErrorBody;
+  }
+  if (json.data && typeof json.data.ok === "boolean") {
+    return json.data;
+  }
+  return { ok: true, message: "OK" };
+}

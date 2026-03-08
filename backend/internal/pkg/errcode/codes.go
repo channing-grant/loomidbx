@@ -69,6 +69,34 @@ const (
 	ConnTestFailed = "CONN_TEST_FAILED"
 
 	///////////////////////
+	// Schema 扫描与浏览
+	///////////////////////
+
+	// SchemaConnectionFailed 表示在执行 Schema 扫描时与目标数据库的连接失败。
+	SchemaConnectionFailed = "CONNECTION_FAILED"
+
+	// SchemaTimeout 表示 Schema 扫描在约定时间内未完成并被中止。
+	SchemaTimeout = "TIMEOUT"
+
+	// SchemaPermissionDenied 表示执行 Schema 扫描时遇到权限不足（如只读/无访问元数据权限）。
+	SchemaPermissionDenied = "PERMISSION_DENIED"
+
+	// SchemaUnsupportedDatasourceType 表示当前数据源类型不受支持。
+	SchemaUnsupportedDatasourceType = "UNSUPPORTED_DATASOURCE_TYPE"
+
+	// SchemaPersistenceFailed 表示快照持久化失败（如存储层写入错误）。
+	SchemaPersistenceFailed = "PERSISTENCE_FAILED"
+
+	// SchemaSnapshotNotFound 表示指定快照不存在。
+	SchemaSnapshotNotFound = "SCHEMA_SNAPSHOT_NOT_FOUND"
+
+	// SchemaRelationshipNotFound 表示指定关系不存在。
+	SchemaRelationshipNotFound = "SCHEMA_RELATIONSHIP_NOT_FOUND"
+
+	// SchemaRelationshipNotEditable 表示不允许修改/删除自动识别的关系（仅 source=user 可编辑）。
+	SchemaRelationshipNotEditable = "SCHEMA_RELATIONSHIP_NOT_EDITABLE"
+
+	///////////////////////
 	// 配置库切换与迁移
 	///////////////////////
 

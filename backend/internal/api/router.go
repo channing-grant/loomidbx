@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"loomidbx/backend/internal/api/handlers"
+	schemaHandlers "loomidbx/backend/internal/api/handlers/schema"
 	"loomidbx/backend/internal/api/middleware"
 	"loomidbx/backend/internal/api/response"
 	"loomidbx/backend/internal/auth"
@@ -14,6 +15,7 @@ import (
 	"loomidbx/backend/internal/environments"
 	"loomidbx/backend/internal/pkg/audit"
 	"loomidbx/backend/internal/pkg/errcode"
+	schemaSvc "loomidbx/backend/internal/services/schema"
 
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
@@ -23,12 +25,14 @@ import (
 // 若 store 非 nil，则为 /api/v1 挂载会话解析中间件（Cookie/Authorization → user_id），供受保护路由使用 RequireSession(store)。
 // 若 authSvc 非 nil，则注册 POST /auth/login、POST /auth/logout、GET /auth/me。
 // 若 connSvc 非 nil，则注册 /connections CRUD 与 POST /connections/:id/test。
+// 若 schemaUsecase 与 schemaService 非 nil，则注册 Schema 扫描相关路由。
 // configPath 与 migrationsDir 非空且 configStoreRecorder 非 nil 时注册 POST /config-store/switch。
 // connectionTestTimeoutSeconds 为测试连接超时（秒），<=0 时使用 10。
 func NewRouter(log *slog.Logger, store dbstore.Store,
 	authSvc *auth.Service, envSvc *environments.Service, connSvc *connections.Service,
 	connectionTestTimeoutSeconds int,
 	configPath, migrationsDir string, configStoreRecorder audit.Recorder,
+	schemaUsecase *schemaSvc.ScanUsecase, schemaService *schemaSvc.Service,
 ) *gin.Engine {
 	gin.SetMode(gin.ReleaseMode)
 	router := gin.New()
@@ -68,10 +72,24 @@ func NewRouter(log *slog.Logger, store dbstore.Store,
 	if connSvc != nil && store != nil {
 		apiV1.GET("/connections", middleware.RequireSession(store), handlers.GetConnections(connSvc))
 		apiV1.POST("/connections", middleware.RequireSession(store), handlers.PostConnections(connSvc))
+		apiV1.POST("/connections/test-draft", middleware.RequireSession(store), handlers.PostConnectionTestDraft(connSvc, connectionTestTimeoutSeconds))
 		apiV1.GET("/connections/:id", middleware.RequireSession(store), handlers.GetConnectionByID(connSvc))
 		apiV1.PUT("/connections/:id", middleware.RequireSession(store), handlers.PutConnection(connSvc))
 		apiV1.DELETE("/connections/:id", middleware.RequireSession(store), handlers.DeleteConnection(connSvc))
 		apiV1.POST("/connections/:id/test", middleware.RequireSession(store), handlers.PostConnectionTest(connSvc, connectionTestTimeoutSeconds))
+	}
+	if schemaUsecase != nil && schemaService != nil && store != nil {
+		apiV1.POST("/schema/scan", middleware.RequireSession(store), schemaHandlers.PostSchemaScan(schemaUsecase))
+		apiV1.GET("/schema/scan/jobs", middleware.RequireSession(store), schemaHandlers.GetSchemaScanJobs(schemaService))
+		apiV1.GET("/schema/scan/jobs/:jobId", middleware.RequireSession(store), schemaHandlers.GetSchemaScanJob(schemaService))
+		apiV1.GET("/schema/snapshots", middleware.RequireSession(store), schemaHandlers.GetSchemaSnapshots(schemaService))
+		apiV1.GET("/schema/snapshots/:snapshotId/tables", middleware.RequireSession(store), schemaHandlers.GetTablesInSnapshot(schemaService))
+		apiV1.GET("/schema/tables/:tableId", middleware.RequireSession(store), schemaHandlers.GetTableDetail(schemaService))
+		apiV1.GET("/schema/relationships", middleware.RequireSession(store), schemaHandlers.GetRelationships(schemaService))
+		apiV1.GET("/schema/graphs/er", middleware.RequireSession(store), schemaHandlers.GetERGraph(schemaService))
+		apiV1.POST("/schema/relationships/manual", middleware.RequireSession(store), schemaHandlers.PostManualRelationship(schemaService))
+		apiV1.PUT("/schema/relationships/:relationshipId", middleware.RequireSession(store), schemaHandlers.PutRelationship(schemaService))
+		apiV1.DELETE("/schema/relationships/:relationshipId", middleware.RequireSession(store), schemaHandlers.DeleteRelationship(schemaService))
 	}
 	if store != nil && configPath != "" && migrationsDir != "" && configStoreRecorder != nil {
 		apiV1.POST("/config-store/switch", middleware.RequireSession(store), handlers.ConfigStoreSwitch(store, configPath, migrationsDir, configStoreRecorder))

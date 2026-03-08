@@ -32,6 +32,12 @@ const routes = [
     component: () => import("@/pages/Settings/SettingsPage.vue"),
     meta: { requiresAuth: true, breadcrumb: "Settings" },
   },
+  {
+    path: "/schema",
+    name: "SchemaBrowser",
+    component: () => import("@/pages/schema/SchemaPlaceholderPage.vue"),
+    meta: { requiresAuth: true, breadcrumb: "Schema" },
+  },
   { path: "/:pathMatch(.*)*", redirect: "/environments" },
 ];
 

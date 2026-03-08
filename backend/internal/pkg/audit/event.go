@@ -48,6 +48,12 @@ const (
 	CONFIG_STORE_MIGRATION_FAILED  EventType = "CONFIG_STORE_MIGRATION_FAILED"
 )
 
+// Schema 扫描与浏览相关事件。
+const (
+	// SCHEMA_SCAN 表示一次 Schema 扫描任务的审计事件（谁在何时对哪条连接发起扫描及结果）。
+	SCHEMA_SCAN EventType = "SCHEMA_SCAN"
+)
+
 // Event 为运行时生命周期操作产生的一条审计记录。
 type Event struct {
 	// Type 标识审计事件种类。

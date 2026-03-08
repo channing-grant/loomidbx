@@ -33,7 +33,7 @@ type ConnectionCreateInput struct {
 	Port          int    `json:"port" binding:"required,min=1,max=65535"`
 	Username      string `json:"username" binding:"required"`
 	Password      string `json:"password" binding:"required"`
-	Database      string `json:"database"`
+	Database      string `json:"database" binding:"required"`
 }
 
 // ConnectionUpdateInput 更新连接请求体；Password 为空表示保留原凭证。
@@ -44,7 +44,7 @@ type ConnectionUpdateInput struct {
 	Port     int    `json:"port" binding:"omitempty,min=1,max=65535"`
 	Username string `json:"username"`
 	Password string `json:"password"` // 空则保留
-	Database string `json:"database"`
+	Database string `json:"database" binding:"required"`
 }
 
 // ConnectionTestBodyInput 可选请求体（openapi POST /connections/{id}/test）；若提供则用其测试，否则用已存储连接。
@@ -55,6 +55,16 @@ type ConnectionTestBodyInput struct {
 	Username string `json:"username"`
 	Password string `json:"password"`
 	Database string `json:"database"`
+}
+
+// ConnectionTestDraftInput 新建连接前的测试请求体；所有字段必填。
+type ConnectionTestDraftInput struct {
+	Driver   string `json:"driver" binding:"required"`
+	Host     string `json:"host" binding:"required"`
+	Port     int    `json:"port" binding:"required,min=1,max=65535"`
+	Username string `json:"username" binding:"required"`
+	Password string `json:"password" binding:"required"`
+	Database string `json:"database" binding:"required"`
 }
 
 // GetConnections 处理 GET /api/v1/connections；可选 environment_id，分页。
@@ -190,6 +200,42 @@ func DeleteConnection(svc *connections.Service) gin.HandlerFunc {
 			return
 		}
 		c.Status(http.StatusNoContent)
+	}
+}
+
+// PostConnectionTestDraft 处理 POST /api/v1/connections/test-draft；用于新建连接前的测试，无需已保存连接。
+func PostConnectionTestDraft(svc *connections.Service, timeoutSeconds int) gin.HandlerFunc {
+	if timeoutSeconds <= 0 {
+		timeoutSeconds = 10
+	}
+	timeout := time.Duration(timeoutSeconds) * time.Second
+	return func(c *gin.Context) {
+		var req ConnectionTestDraftInput
+		if err := c.ShouldBindJSON(&req); err != nil {
+			response.ErrorByCode(c, http.StatusBadRequest, errcode.APIBadRequest)
+			return
+		}
+		ctx, cancel := context.WithTimeout(c.Request.Context(), timeout)
+		defer cancel()
+		in := connections.TestConnectionInput{
+			Driver:   req.Driver,
+			Host:     req.Host,
+			Port:     req.Port,
+			Username: req.Username,
+			Password: req.Password,
+			Database: req.Database,
+		}
+		result, err := svc.TestConnectionDraft(ctx, in)
+		if err != nil {
+			var connErr *connections.TestConnectionError
+			if errors.As(err, &connErr) {
+				response.Error(c, http.StatusBadRequest, connErr.Code, connErr.Message)
+				return
+			}
+			response.InternalError(c)
+			return
+		}
+		response.Success(c, http.StatusOK, result)
 	}
 }
 

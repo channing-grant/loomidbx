@@ -26,9 +26,9 @@ description: "Schema 扫描与浏览功能实现任务列表"
 
 **目的**: 项目初始化和 Schema 模块目录与基础配置
 
-- [ ] T001 根据 plan.md 在 backend 与 frontend 中创建 Schema 相关目录结构（backend/internal/api/handlers/schema、backend/internal/services/schema、backend/internal/db/schema_inspector、backend/tests/unit/schema、backend/tests/integration/schema、frontend/src/pages/schema、frontend/src/components/schema、frontend/tests/unit/schema）
-- [ ] T002 在 backend 中配置 Schema 模块的日志与审计埋点（章程要求：模块=SchemaScan，连接 ID、数据源类型、表/列数统计、耗时、错误码）
-- [ ] T003 [P] 在 backend/pkg/model 或 backend/internal 中定义 Schema 抽象模型结构体与枚举（SchemaScanJob、SchemaSnapshot、Table、Column、Constraint、Relationship；status/mode/datasource_type/source 等枚举，对齐 data-model.md，并包含满足 SC-001/SC-002 所需的统计字段，如 `startedAt`、`completedAt`、`tablesScanned` 等）
+- [X] T001 根据 plan.md 在 backend 与 frontend 中创建 Schema 相关目录结构（backend/internal/api/handlers/schema、backend/internal/services/schema、backend/internal/db/schema_inspector、backend/tests/unit/schema、backend/tests/integration/schema、frontend/src/pages/schema、frontend/src/components/schema、frontend/tests/unit/schema）
+- [X] T002 在 backend 中配置 Schema 模块的日志与审计埋点（章程要求：模块=SchemaScan，连接 ID、数据源类型、表/列数统计、耗时、错误码）
+- [X] T003 [P] 在 backend/pkg/model 或 backend/internal 中定义 Schema 抽象模型结构体与枚举（SchemaScanJob、SchemaSnapshot、Table、Column、Constraint、Relationship；status/mode/datasource_type/source 等枚举，对齐 data-model.md，并包含满足 SC-001/SC-002 所需的统计字段，如 `startedAt`、`completedAt`、`tablesScanned` 等）
 
 ---
 
@@ -38,12 +38,12 @@ description: "Schema 扫描与浏览功能实现任务列表"
 
 **⚠️ 关键**: 本阶段完成前无法开始任何用户故事
 
-- [ ] T004 在 backend/internal/db/schema_inspector 中定义 SchemaInspector 接口（按连接拉取表/列/约束/关系，返回统一抽象模型）
-- [ ] T005 在 backend/internal/db/schema_inspector 中实现 MySQL Schema 适配器（基于信息架构/系统表查询，排除 information_schema 等系统 schema）
-- [ ] T006 在 backend/internal/services/schema 中实现扫描任务与快照持久化（创建/更新 SchemaScanJob，写入或覆盖 SchemaSnapshot 到配置库，每 connection_id 仅保留最新成功快照，并记录 startedAt/completedAt/表/列/关系数量等信息以支撑 SC-001/SC-002 的验证；当扫描过程中断开时，将本次任务标记为 failed 且 errorCode=CONNECTION_FAILED，但不写入新的快照）
-- [ ] T007 在 backend 中实现按 connection_id 解析数据源连接与类型的配置解析（复用现有配置模块，获取连接句柄与 datasource_type）
-- [ ] T008 在 backend 中定义 Schema 相关统一错误码（如 CONNECTION_FAILED、TIMEOUT、PERMISSION_DENIED、UNSUPPORTED_DATASOURCE_TYPE，供 API、日志与前端错误提示使用，并约定错误响应体统一包含 `errorCode`、`message`、可选 `hint` 字段，对齐 FR-006）
-- [ ] T008A [P] 在 backend 中实现 Schema 模块性能相关配置的读取与校验（如 `schema.scan.maxDurationSeconds`、`schema.tableList.defaultLimit`、`schema.tableList.maxLimit`），包括默认值、允许范围以及超出范围时的处理策略（回退至边界值或返回验证错误），与 plan.md 中的性能参数约束保持一致
+- [X] T004 在 backend/internal/db/schema_inspector 中定义 SchemaInspector 接口（按连接拉取表/列/约束/关系，返回统一抽象模型）
+- [X] T005 在 backend/internal/db/schema_inspector 中实现 MySQL Schema 适配器（基于信息架构/系统表查询，排除 information_schema 等系统 schema）
+- [X] T006 在 backend/internal/services/schema 中实现扫描任务与快照持久化（创建/更新 SchemaScanJob，写入或覆盖 SchemaSnapshot 到配置库，每 connection_id 仅保留最新成功快照，并记录 startedAt/completedAt/表/列/关系数量等信息以支撑 SC-001/SC-002 的验证；当扫描过程中断开时，将本次任务标记为 failed 且 errorCode=CONNECTION_FAILED，但不写入新的快照）
+- [X] T007 在 backend 中实现按 connection_id 解析数据源连接与类型的配置解析（复用现有配置模块，获取连接句柄与 datasource_type）
+- [X] T008 在 backend 中定义 Schema 相关统一错误码（如 CONNECTION_FAILED、TIMEOUT、PERMISSION_DENIED、UNSUPPORTED_DATASOURCE_TYPE，供 API、日志与前端错误提示使用，并约定错误响应体统一包含 `errorCode`、`message`、可选 `hint` 字段，对齐 FR-006）
+- [X] T008A [P] 在 backend 中实现 Schema 模块性能相关配置的读取与校验（如 `schema.scan.maxDurationSeconds`、`schema.tableList.defaultLimit`、`schema.tableList.maxLimit`），包括默认值、允许范围以及超出范围时的处理策略（回退至边界值或返回验证错误），与 plan.md 中的性能参数约束保持一致
 
 **检查点**: 基础就绪 — 可开始实施用户故事（先 US1，再 US2/US3）
 
@@ -57,19 +57,19 @@ description: "Schema 扫描与浏览功能实现任务列表"
 
 ### 用户故事 1 的测试
 
-- [ ] T009 [P] [US1] 在 backend/tests/unit/schema 中为扫描任务与快照持久化服务编写单元测试
-- [ ] T010 [P] [US1] 在 backend/tests/unit/schema 中为 MySQL schema_inspector 编写单元测试（可基于 mock 或本地/容器化 MySQL）
+- [X] T009 [P] [US1] 在 backend/tests/unit/schema 中为扫描任务与快照持久化服务编写单元测试
+- [X] T010 [P] [US1] 在 backend/tests/unit/schema 中为 MySQL schema_inspector 编写单元测试（可基于 mock 或本地/容器化 MySQL）
 
 ### 用户故事 1 的实施
 
-- [ ] T011 [US1] 在 backend/internal/services/schema 中实现扫描用例（调用 SchemaInspector、生成 SchemaSnapshot/Table/Column/Constraint/Relationship、更新 SchemaScanJob 状态与计数）
-- [ ] T012 [US1] 在 backend/internal/api/handlers/schema 中实现 POST /schema/scan、GET /schema/scan/jobs、GET /schema/scan/jobs/{jobId}（对齐 contracts/openapi.yaml，含 409 已有任务中时返回）
-- [ ] T013 [US1] 在 backend/internal/api/handlers/schema 中实现 GET /schema/snapshots、GET /schema/snapshots/{snapshotId}/tables、GET /schema/tables/{tableId}（表列表支持 search/schema/limit/offset；表详情含列/约束/关系列表）
+- [X] T011 [US1] 在 backend/internal/services/schema 中实现扫描用例（调用 SchemaInspector、生成 SchemaSnapshot/Table/Column/Constraint/Relationship、更新 SchemaScanJob 状态与计数）
+- [X] T012 [US1] 在 backend/internal/api/handlers/schema 中实现 POST /schema/scan、GET /schema/scan/jobs、GET /schema/scan/jobs/{jobId}（对齐 contracts/openapi.yaml，含 409 已有任务中时返回）
+- [X] T013 [US1] 在 backend/internal/api/handlers/schema 中实现 GET /schema/snapshots、GET /schema/snapshots/{snapshotId}/tables、GET /schema/tables/{tableId}（表列表支持 search/schema/limit/offset；表详情含列/约束/关系列表）
       其中：在仅有部分库/表访问权限时，通过布尔字段（如 permissionLimited）标记结果被裁剪，不返回无权限对象的名称或数量。
-- [ ] T014 [US1] 在 frontend/src/services/schemaApi.ts 中实现 Schema API 客户端（triggerSchemaScan、listSchemaScanJobs、getSchemaScanJob、listSchemaSnapshots、listTablesInSnapshot、getTableDetail，并统一处理包含 `errorCode` / `message` / `hint` 的错误响应）
-- [ ] T015 [US1] 在 frontend/src/pages/schema 中实现 Schema 浏览器入口页（选择连接、触发扫描、展示快照概览与任务状态，并在扫描失败时基于统一错误响应结构展示可理解且不泄露敏感信息的错误提示，对齐 FR-006/SC-004）
-- [ ] T016 [US1] 在 frontend/src/components/schema 中实现表/列树形或列表组件及表详情面板（列名、数据类型、主键/外键/唯一/非空/默认值标识）
-- [ ] T017 [US1] 在 backend/tests/integration/schema 中为扫描与表列表/表详情 API 编写集成或契约测试（可选：对真实/容器化数据库，覆盖 SC-001/SC-002/SC-004 的端到端验证）
+- [X] T014 [US1] 在 frontend/src/services/schemaApi.ts 中实现 Schema API 客户端（triggerSchemaScan、listSchemaScanJobs、getSchemaScanJob、listSchemaSnapshots、listTablesInSnapshot、getTableDetail，并统一处理包含 `errorCode` / `message` / `hint` 的错误响应）
+- [X] T015 [US1] 在 frontend/src/pages/schema 中实现 Schema 浏览器入口页（选择连接、触发扫描、展示快照概览与任务状态，并在扫描失败时基于统一错误响应结构展示可理解且不泄露敏感信息的错误提示，对齐 FR-006/SC-004）
+- [X] T016 [US1] 在 frontend/src/components/schema 中实现表/列树形或列表组件及表详情面板（列名、数据类型、主键/外键/唯一/非空/默认值标识）
+- [X] T017 [US1] 在 backend/tests/integration/schema 中为扫描与表列表/表详情 API 编写集成或契约测试（可选：对真实/容器化数据库，覆盖 SC-001/SC-002/SC-004 的端到端验证）
 
 **检查点**: 用户故事 1 可独立验证 — 连接→扫描→浏览表与列结构
 
@@ -83,16 +83,16 @@ description: "Schema 扫描与浏览功能实现任务列表"
 
 ### 用户故事 2 的测试
 
-- [ ] T018 [P] [US2] 在 backend/tests/unit/schema 中为关系列表与 ER 图投影服务编写单元测试
+- [X] T018 [P] [US2] 在 backend/tests/unit/schema 中为关系列表与 ER 图投影服务编写单元测试
 
 ### 用户故事 2 的实施
 
-- [ ] T019 [US2] 在 backend/internal/services/schema 中实现关系列表与 ER 图投影（RelationshipListView、ERGraphView：节点表、边关系，对齐 data-model.md 视图定义）
-- [ ] T020 [US2] 在 backend/internal/api/handlers/schema 中实现 GET /schema/relationships、GET /schema/graphs/er（支持 snapshotId 或 connectionId 取最新快照）
-- [ ] T021 [US2] 在 backend/internal/api/handlers/schema 中实现 POST /schema/relationships/manual、PUT /schema/relationships/{relationshipId}、DELETE /schema/relationships/{relationshipId}（仅允许 source=user 的修改与删除）
-- [ ] T022 [US2] 在 frontend/src/services/schemaApi.ts 中增加 listRelationships、getErGraph 及手动关系的 create/update/delete 调用
-- [ ] T023 [US2] 在 frontend/src/components/schema 中实现关系列表视图与 ER 图组件（使用 v-network-graph，消费 ER 图节点/边数据；支持缩放、平移、高亮，只读不编辑 Schema）
-- [ ] T024 [US2] 在 frontend/src/pages/schema 中集成关系列表与 ER 图视图（右侧详情区的关系列表与 ER 图标签/子视图；预留生成器配置区域占位）
+- [X] T019 [US2] 在 backend/internal/services/schema 中实现关系列表与 ER 图投影（RelationshipListView、ERGraphView：节点表、边关系，对齐 data-model.md 视图定义）
+- [X] T020 [US2] 在 backend/internal/api/handlers/schema 中实现 GET /schema/relationships、GET /schema/graphs/er（支持 snapshotId 或 connectionId 取最新快照）
+- [X] T021 [US2] 在 backend/internal/api/handlers/schema 中实现 POST /schema/relationships/manual、PUT /schema/relationships/{relationshipId}、DELETE /schema/relationships/{relationshipId}（仅允许 source=user 的修改与删除）
+- [X] T022 [US2] 在 frontend/src/services/schemaApi.ts 中增加 listRelationships、getErGraph 及手动关系的 create/update/delete 调用
+- [X] T023 [US2] 在 frontend/src/components/schema 中实现关系列表视图与 ER 图组件（使用 v-network-graph，消费 ER 图节点/边数据；支持缩放、平移、高亮，只读不编辑 Schema）
+- [X] T024 [US2] 在 frontend/src/pages/schema 中集成关系列表与 ER 图视图（右侧详情区的关系列表与 ER 图标签/子视图；预留生成器配置区域占位）
 
 **检查点**: 用户故事 2 可独立验证 — 查看关系列表与 ER 图、维护手动关系
 
@@ -106,12 +106,12 @@ description: "Schema 扫描与浏览功能实现任务列表"
 
 ### 用户故事 3 的实施
 
-- [ ] T025 [P] [US3] 在 backend/internal/db/schema_inspector 中实现 PostgreSQL Schema 适配器（信息架构/系统目录查询，归一化到统一 Table/Column/Constraint/Relationship 模型）
-- [ ] T026 [P] [US3] 在 backend/internal/db/schema_inspector 中实现 SQL Server Schema 适配器（系统表/视图查询，同上归一化）
-- [ ] T027 [P] [US3] 在 backend/internal/db/schema_inspector 中实现 Oracle Schema 适配器（数据字典查询，同上归一化）
-- [ ] T028 [US3] 在 backend 中实现未支持数据源类型的检测与统一错误返回（UNSUPPORTED_DATASOURCE_TYPE，与 T008 错误码一致）
-- [ ] T029 [P] [US3] 在 backend/tests/unit/schema 中为 PostgreSQL、SQL Server、Oracle 的 schema_inspector 分别编写单元测试（mock 或容器化）
-- [ ] T030 [US3] 在 backend 中根据 connection 的 datasource_type 路由到对应 SchemaInspector 实现（工厂或注册表，与 T011 扫描用例集成）
+- [X] T025 [P] [US3] 在 backend/internal/db/schema_inspector 中实现 PostgreSQL Schema 适配器（信息架构/系统目录查询，归一化到统一 Table/Column/Constraint/Relationship 模型）
+- [X] T026 [P] [US3] 在 backend/internal/db/schema_inspector 中实现 SQL Server Schema 适配器（系统表/视图查询，同上归一化）
+- [X] T027 [P] [US3] 在 backend/internal/db/schema_inspector 中实现 Oracle Schema 适配器（数据字典查询，同上归一化）
+- [X] T028 [US3] 在 backend 中实现未支持数据源类型的检测与统一错误返回（UNSUPPORTED_DATASOURCE_TYPE，与 T008 错误码一致）
+- [X] T029 [P] [US3] 在 backend/tests/unit/schema 中为 PostgreSQL、SQL Server、Oracle 的 schema_inspector 分别编写单元测试（mock 或容器化）
+- [X] T030 [US3] 在 backend 中根据 connection 的 datasource_type 路由到对应 SchemaInspector 实现（工厂或注册表，与 T011 扫描用例集成）
 
 **检查点**: 四种关系型数据源均可完成扫描与浏览；未支持类型有明确提示
 
@@ -121,9 +121,9 @@ description: "Schema 扫描与浏览功能实现任务列表"
 
 **目的**: 文档、端到端验证与章程合规
 
-- [ ] T031 [P] 在 docs 或 specs/003-schema-scan 中更新文档并核对 quickstart.md 中的验证步骤
-- [ ] T032 运行 quickstart.md 端到端验证（连接→扫描→浏览表/列/关系，含多数据库与错误场景，并核对 SC-001/SC-002/SC-004/SC-005 等成功标准是否通过）
-- [ ] T033 [P] 代码清理与章程要求的日志/审计合规检查（SchemaScan 模块日志、任务/安全审计记录谁何时对哪连接发起扫描及结果）
+- [X] T031 [P] 在 docs 或 specs/003-schema-scan 中更新文档并核对 quickstart.md 中的验证步骤
+- [X] T032 运行 quickstart.md 端到端验证（连接→扫描→浏览表/列/关系，含多数据库与错误场景，并核对 SC-001/SC-002/SC-004/SC-005 等成功标准是否通过）
+- [X] T033 [P] 代码清理与章程要求的日志/审计合规检查（SchemaScan 模块日志、任务/安全审计记录谁何时对哪连接发起扫描及结果）
 
 ---
 

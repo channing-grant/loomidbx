@@ -21,6 +21,15 @@ var messages = map[string]string{
 	ConnNotFound:    "Connection not found",
 	ConnTestFailed:  "Connection test failed",
 
+	SchemaConnectionFailed:           "Connection failed while scanning schema",
+	SchemaTimeout:                    "Schema scan timed out",
+	SchemaPermissionDenied:           "Permission denied for schema scan",
+	SchemaUnsupportedDatasourceType:  "Unsupported datasource type",
+	SchemaPersistenceFailed:          "Failed to persist schema snapshot",
+	SchemaSnapshotNotFound:           "Schema snapshot not found",
+	SchemaRelationshipNotFound:       "Schema relationship not found",
+	SchemaRelationshipNotEditable:   "Cannot modify or delete auto-detected relationship; only user-added relationships can be edited",
+
 	ConfigStoreSwitchFailed:    "Config store switch failed",
 	ConfigStoreMigrationFailed: "Config store migration failed",
 }
